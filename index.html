@@ -289,6 +289,12 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
   <div class="topbar">
     <div class="page-title"><span id="tb-icon">📊</span><span id="tb-title">ダッシュボード</span></div>
     <div class="topbar-r" style="display:flex;align-items:center;gap:10px;">
+      <select id="editor-select" class="fselect" style="width:auto;padding:5px 9px;font-size:11px;" onchange="setEditor(this.value)" title="この端末で操作する人">
+        <option value="">編集者を選択</option>
+        <option value="関">関</option>
+        <option value="ミン">ミン</option>
+        <option value="鎌倉">鎌倉</option>
+      </select>
       <span class="gh-stat" id="gh-stat"></span>
       <span style="font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace" id="tb-year">2025年度</span>
       <button class="gh-btn" id="gh-save-btn" onclick="ghSave()">☁️ 保存</button>
@@ -791,7 +797,7 @@ function renderProjects(f) {
           ${rows.map(p => {
             const sh = shortage(p);
             return `<tr>
-              <td><b>${p.name}</b></td>
+              <td><b>${p.name}</b>${fmtWho(p)}</td>
               <td class="mono">${p.year}年度</td>
               <td class="mono" style="white-space:nowrap">${fmtYen(p.target)}</td>
               <td class="mono" style="white-space:nowrap">
@@ -838,7 +844,7 @@ function renderDonors(f) {
     const ar   = adoptRate(d);
     const rb   = d.result==='採択'?'b-green':d.result==='不採択'?'b-red':'b-blue';
     return `<tr>
-      <td><b>${d.name}</b></td>
+      <td><b>${d.name}</b>${fmtWho(d)}</td>
       <td style="font-size:11px;max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${proj?proj.name:'—'}</td>
       <td><span class="prio-${d.priority.toLowerCase()}">${d.priority}</span></td>
       <td style="font-size:10px;color:var(--text-muted);white-space:nowrap">${d.recruitPeriod||'—'}</td>
@@ -915,7 +921,7 @@ function renderRemittances() {
               var cum = cumExecRate(r.projId);
               var cumCol = cum!=null?(cum>=90?'var(--accent2)':cum>=70?'var(--accent2)':'var(--warn)'):'var(--text-dim)';
               return `<tr>
-                <td><b>${proj ? proj.name : '—'}</b></td>
+                <td><b>${proj ? proj.name : '—'}</b>${fmtWho(r)}</td>
                 <td class="mono" style="font-size:11px;white-space:nowrap;color:var(--accent)">${proj&&proj.remitBudget>0?fmtYen(proj.remitBudget):'<span style="color:var(--warn);font-size:10px">要設定</span>'}</td>
                 <td class="mono" style="font-size:11px;white-space:nowrap">${r.actual>0?fmtYen(r.actual):'<span style="color:var(--text-dim)">未実施</span>'}</td>
                 <td style="font-size:11px;color:var(--text-muted)">${r.date||'—'}</td>
@@ -1079,8 +1085,9 @@ function saveProject() {
   var rbEl = document.getElementById('pm-remit-budget');
   const remitBudget = rbEl ? (parseInt(rbEl.value)||0) : 0;
   if (!name||!country) { alert('名前と国を入力してください'); return; }
-  if (id) { Object.assign(projects.find(x=>x.id===id), {name,country,year,target,confirmed:conf,remitBudget}); }
-  else    { projects.push({id:'p'+Date.now(), name, country, year, target, confirmed:conf, remitBudget}); }
+  if (!requireEditor()) return;
+  if (id) { Object.assign(projects.find(x=>x.id===id), stamp({name,country,year,target,confirmed:conf,remitBudget})); }
+  else    { projects.push(stamp({id:'p'+Date.now(), name, country, year, target, confirmed:conf, remitBudget})); }
   CM('proj-modal'); renderAll();
 }
 function deleteProject(id) {
@@ -1129,6 +1136,7 @@ function saveDonor() {
   const name   = document.getElementById('dm-name').value.trim();
   const projId = document.getElementById('dm-proj').value;
   if (!name||!projId) { alert('ドナー名と対象プロジェクトを選択してください'); return; }
+  if (!requireEditor()) return;
   const data = {
     name, projId,
     priority:       document.getElementById('dm-priority').value,
@@ -1144,8 +1152,8 @@ function saveDonor() {
     payConfirmDate: document.getElementById('dm-pay-confirm').value,
     notes:          document.getElementById('dm-notes').value,
   };
-  if (id) { Object.assign(donors.find(x=>x.id===id), data); }
-  else    { donors.push({id:'d'+Date.now(), ...data}); }
+  if (id) { Object.assign(donors.find(x=>x.id===id), stamp(data)); }
+  else    { donors.push(stamp({id:'d'+Date.now(), ...data})); }
   CM('donor-modal'); renderAll();
 }
 function deleteDonor(id) {
@@ -1180,6 +1188,7 @@ function saveRemit() {
   const id     = document.getElementById('rm-id').value;
   const projId = document.getElementById('rm-proj').value;
   if (!projId) { alert('プロジェクトを選択してください'); return; }
+  if (!requireEditor()) return;
   const data = {
     projId,
     quarter: document.getElementById('rm-quarter').value,
@@ -1188,8 +1197,8 @@ function saveRemit() {
     date:    document.getElementById('rm-date').value,
     notes:   document.getElementById('rm-notes').value,
   };
-  if (id) { Object.assign(remittances.find(x=>x.id===id), data); }
-  else    { remittances.push({id:'r'+Date.now(), ...data}); }
+  if (id) { Object.assign(remittances.find(x=>x.id===id), stamp(data)); }
+  else    { remittances.push(stamp({id:'r'+Date.now(), ...data})); }
   CM('remit-modal'); renderAll();
 }
 function deleteRemit(id) {
@@ -1343,6 +1352,32 @@ var GH = {
   pat:   null,
 };
 
+// ── 編集者（この端末を使う人）※GitHubアカウントとは無関係。端末ごとにブラウザへ保存 ──
+var EDITOR = { name: localStorage.getItem('editor_name') || '' };
+function setEditor(name) {
+  EDITOR.name = name || '';
+  localStorage.setItem('editor_name', EDITOR.name);
+  var sel = document.getElementById('editor-select');
+  if (sel) sel.value = EDITOR.name;
+}
+function requireEditor() {
+  if (EDITOR.name) return true;
+  showToast('❌ 保存前に、右上の「編集者を選択」で名前を選んでください', 'err');
+  var sel = document.getElementById('editor-select');
+  if (sel) sel.focus();
+  return false;
+}
+function stamp(obj) {
+  obj.updatedBy = EDITOR.name || '(未設定)';
+  obj.updatedAt = new Date().toISOString();
+  return obj;
+}
+function fmtWho(obj) {
+  if (!obj || !obj.updatedBy) return '';
+  var d = obj.updatedAt ? new Date(obj.updatedAt).toLocaleString('ja-JP', {month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
+  return '<div style="font-size:9px;color:var(--text-dim);margin-top:2px">最終更新: ' + obj.updatedBy + (d ? ' ' + d : '') + '</div>';
+}
+
 function ghPat() {
   if (!GH.pat) GH.pat = localStorage.getItem('gh_pat') || '';
   return GH.pat;
@@ -1428,7 +1463,7 @@ function ghLoad() {
     }
     renderYearSW(); updateYearSelects(); renderAll();
     var ts = data.savedAt ? new Date(data.savedAt).toLocaleString('ja-JP') : '';
-    ghSetStat('✅ ' + ts, 'var(--accent2)');
+    ghSetStat('✅ ' + ts + (data.savedBy ? '（' + data.savedBy + '）' : ''), 'var(--accent2)');
     showToast('📂 データを読み込みました（プロジェクト:' + data.projects.length + '件）', 'ok');
   })
   .catch(function(e) {
@@ -1440,11 +1475,12 @@ function ghLoad() {
 // ── 保存 ──
 function ghSave() {
   if (!ghPat()) { ghOpenConfig(); return; }
+  if (!requireEditor()) return;
   var btn = document.getElementById('gh-save-btn');
   if (btn) btn.disabled = true;
   ghSetStat('⏳ 保存中...', 'var(--text-muted)');
 
-  var payload = { version:'2.0', savedAt:new Date().toISOString(), appVersion:'NGO Ops v3.0',
+  var payload = { version:'2.0', savedAt:new Date().toISOString(), savedBy:EDITOR.name, appVersion:'NGO Ops v3.0',
     fiscalYears:fiscalYears, projects:projects, donors:donors, remittances:remittances };
   var json  = JSON.stringify(payload, null, 2);
   var bytes = new TextEncoder().encode(json);
@@ -1461,7 +1497,7 @@ function ghSave() {
       return res.json().then(function(j) {
         if (j.content) GH.sha = j.content.sha;
         var ts = new Date().toLocaleTimeString('ja-JP', {hour:'2-digit',minute:'2-digit'});
-        ghSetStat('✅ ' + ts + ' 保存済', 'var(--accent2)');
+        ghSetStat('✅ ' + ts + ' 保存済（' + EDITOR.name + '）', 'var(--accent2)');
         showToast('☁️ GitHubに保存しました', 'ok');
       });
     } else {
@@ -1491,6 +1527,7 @@ function saveToSharePoint() { ghSave(); }
 renderYearSW();
 updateYearSelects();
 renderAll();
+setEditor(EDITOR.name);
 
 document.addEventListener("DOMContentLoaded", function(){ ghLoad(); });
 if (document.readyState !== "loading") { setTimeout(ghLoad, 100); }
