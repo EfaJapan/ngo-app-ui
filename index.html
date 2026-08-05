@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>プロジェクト資金管理システム | NGO Operations v2</title>
+<title>海外事業管理システム | NGO Operations v2</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=BIZ+UDPGothic:wght@400;700&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -22,6 +22,8 @@
   --laos:#005EAD;        /* ラオス（EFAブルー） */
   --cambodia:#C00000;    /* カンボジア（レッド） */
   --vietnam:#007A50;     /* ベトナム（グリーン） */
+  --japan:#6C63FF;       /* 日本（パープル） */
+  --emergency:#FF8C00;   /* 緊急救援（オレンジ） */
 }
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;}
@@ -162,6 +164,8 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
 .b-laos{background:rgba(247,201,79,.12);color:var(--laos);border:1px solid rgba(247,201,79,.22);}
 .b-cambodia{background:rgba(247,79,106,.12);color:var(--cambodia);border:1px solid rgba(247,79,106,.22);}
 .b-vietnam{background:rgba(79,247,160,.12);color:var(--vietnam);border:1px solid rgba(79,247,160,.22);}
+.b-japan{background:rgba(108,99,255,.12);color:var(--japan);border:1px solid rgba(108,99,255,.22);}
+.b-emergency{background:rgba(255,140,0,.12);color:var(--emergency);border:1px solid rgba(255,140,0,.22);}
 .prio-a{color:var(--danger);font-weight:700;font-family:'DM Mono',monospace;}
 .prio-b{color:var(--warn);font-weight:700;font-family:'DM Mono',monospace;}
 .prio-c{color:var(--text-muted);font-weight:700;font-family:'DM Mono',monospace;}
@@ -287,7 +291,7 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
 <!-- ══════════════ SIDEBAR ══════════════ -->
 <nav class="sidebar">
   <div class="logo">
-    <div class="logo-title" style="font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;">プロジェクト<br>資金管理システム</div>
+    <div class="logo-title" style="font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;">海外事業<br>管理システム</div>
     <div class="logo-sub" style="letter-spacing:1.5px;">EFA JAPAN | NGO Ops v3.0</div>
   </div>
   <div class="nav">
@@ -359,6 +363,8 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
         <div class="view-tab" onclick="filterProj('ラオス',this)">ラオス</div>
         <div class="view-tab" onclick="filterProj('カンボジア',this)">カンボジア</div>
         <div class="view-tab" onclick="filterProj('ベトナム',this)">ベトナム</div>
+        <div class="view-tab" onclick="filterProj('日本',this)">日本</div>
+        <div class="view-tab" onclick="filterProj('緊急救援',this)">緊急救援</div>
         <div class="view-tab" onclick="filterProj('shortage',this)">🚨 資金不足</div>
       </div>
       <div id="proj-container"></div>
@@ -411,7 +417,7 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
             <span style="background:var(--surface);border:1px solid var(--accent);border-radius:5px;padding:5px 12px;color:var(--accent)">プロジェクト台帳</span>
             <span style="color:var(--accent);margin:0 10px">◀── 1:N ──</span>
             <span style="background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:5px 12px;color:var(--text)">送金台帳</span>
-            <div style="font-size:10px;color:var(--text-dim);margin-top:8px">▸ 送金台帳 → 国・年度はプロジェクトからロールアップ取得 ▸ 不足額 = 目標調達額合計 − 確定資金額 ▸ 送金は四半期×国で集計</div>
+            <div style="font-size:10px;color:var(--text-dim);margin-top:8px">▸ 送金台帳 → 国・年度はプロジェクトからロールアップ取得 ▸ 不足額 = 目標調達額合計 − 確定資金額 ▸ 送金は四半期×国で集計 ▸ 「日本」「緊急救援」の2国は海外送金の対象外。目標調達額に対する確定資金・不足額のみで管理する</div>
           </div>
         </div>
         <div style="margin-bottom:20px">
@@ -421,7 +427,7 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
             <tbody>
               <tr><td class="mono" style="color:var(--accent2)">project_id</td><td class="mono" style="color:var(--warn)">UUID</td><td><span class="badge b-blue" style="font-size:9px">PK</span></td><td>主キー（自動）</td></tr>
               <tr><td class="mono" style="color:var(--accent2)">name</td><td class="mono" style="color:var(--warn)">TEXT</td><td><span class="badge b-green" style="font-size:9px" style="background:rgba(56,217,169,.12);color:var(--accent2);border:1px solid rgba(56,217,169,.22)">必須</span></td><td>プロジェクト・管理費名</td></tr>
-              <tr><td class="mono" style="color:var(--accent2)">country</td><td class="mono" style="color:var(--warn)">ENUM</td><td>必須</td><td>ラオス / カンボジア / ベトナム（拡張可）</td></tr>
+              <tr><td class="mono" style="color:var(--accent2)">country</td><td class="mono" style="color:var(--warn)">ENUM</td><td>必須</td><td>ラオス / カンボジア / ベトナム / 日本 / 緊急救援</td></tr>
               <tr><td class="mono" style="color:var(--accent2)">fiscal_year</td><td class="mono" style="color:var(--warn)">INTEGER</td><td>必須</td><td>年度（2025〜2031）</td></tr>
               <tr><td class="mono" style="color:var(--accent2)">target_amount</td><td class="mono" style="color:var(--warn)">BIGINT</td><td>必須</td><td>目標調達額合計（円）</td></tr>
               <tr><td class="mono" style="color:var(--accent2)">confirmed_funds</td><td class="mono" style="color:var(--warn)">BIGINT</td><td>—</td><td>確定資金額（円）</td></tr>
@@ -533,7 +539,7 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
       <div class="fg"><label class="flbl">プロジェクト・管理費名 *</label><input class="finput" id="pm-name" placeholder="例：ラオス農村保健事業"></div>
       <div class="frow">
         <div class="fg"><label class="flbl">対象国 *</label>
-          <select class="fselect" id="pm-country"><option value="">選択</option><option value="ラオス">ラオス</option><option value="カンボジア">カンボジア</option><option value="ベトナム">ベトナム</option></select>
+          <select class="fselect" id="pm-country"><option value="">選択</option><option value="ラオス">ラオス</option><option value="カンボジア">カンボジア</option><option value="ベトナム">ベトナム</option><option value="日本">日本</option><option value="緊急救援">緊急救援</option></select>
         </div>
         <div class="fg"><label class="flbl">年度 *</label><select class="fselect" id="pm-year"></select></div>
       </div>
@@ -666,7 +672,10 @@ let remittances = [
 // ═══════════════════════════════════════════
 // CONSTANTS & HELPERS
 // ═══════════════════════════════════════════
-const COUNTRIES = ['ラオス','カンボジア','ベトナム'];
+const COUNTRIES = ['ラオス','カンボジア','ベトナム']; // 海外送金（±計算）対象の国
+const DOMESTIC_COUNTRIES = ['日本','緊急救援']; // 海外送金の対象外。目標調達額に対する確定資金・不足額のみで管理
+const ALL_COUNTRIES = COUNTRIES.concat(DOMESTIC_COUNTRIES);
+const isDomesticCountry = c => DOMESTIC_COUNTRIES.indexOf(c) !== -1;
 const QUARTERS  = ['Q1','Q2','Q3','Q4'];
 const Q_LABELS  = {Q1:'Q1（4〜6月）', Q2:'Q2（7〜9月）', Q3:'Q3（10〜12月）', Q4:'Q4（1〜3月）'};
 
@@ -706,9 +715,9 @@ const getProjById = id => projects.find(p => p.id === id);
 const activeProjs = () => projects.filter(p => p.year === activeYear);
 const activeRemits = () => { const ids = activeProjs().map(p=>p.id); return remittances.filter(r=>ids.includes(r.projId)); };
 const activeDonors = () => { const ids = activeProjs().map(p=>p.id); return donors.filter(d=>ids.includes(d.projId)); };
-const cDotColor = c => c==='ラオス'?'var(--laos)':c==='カンボジア'?'var(--cambodia)':c==='ベトナム'?'var(--vietnam)':'var(--text-muted)';
+const cDotColor = c => c==='ラオス'?'var(--laos)':c==='カンボジア'?'var(--cambodia)':c==='ベトナム'?'var(--vietnam)':c==='日本'?'var(--japan)':c==='緊急救援'?'var(--emergency)':'var(--text-muted)';
 const cBadge    = c => {
-  const m = {ラオス:'b-laos', カンボジア:'b-cambodia', ベトナム:'b-vietnam'};
+  const m = {ラオス:'b-laos', カンボジア:'b-cambodia', ベトナム:'b-vietnam', 日本:'b-japan', 緊急救援:'b-emergency'};
   return `<span class="badge ${m[c]||'b-gray'}">${c}</span>`;
 };
 
@@ -752,8 +761,8 @@ function renderDashboard() {
     </div>`).join('')}
   </div>`;
 
-  // 国別充足率バー
-  document.getElementById('d-country-bars').innerHTML = COUNTRIES.map(c => {
+  // 国別充足率バー（海外事業国＋日本・緊急救援。いずれも目標調達額に対する確定資金の割合）
+  document.getElementById('d-country-bars').innerHTML = ALL_COUNTRIES.map(c => {
     const cp   = ps.filter(p=>p.country===c);
     if (!cp.length) return '';
     const t    = cp.reduce((s,p)=>s+(p.target||0),0);
@@ -801,7 +810,7 @@ function renderProjects(f) {
     return;
   }
 
-  con.innerHTML = addBtn + COUNTRIES.map(country => {
+  con.innerHTML = addBtn + ALL_COUNTRIES.map(country => {
     const rows = data.filter(p => p.country === country);
     if (!rows.length) return '';
     const tTarget = rows.reduce((s,p)=>s+(p.target||0), 0);
@@ -1077,10 +1086,12 @@ const CM = id => document.getElementById(id).classList.remove('open');
 document.querySelectorAll('.modal-overlay').forEach(m =>
   m.addEventListener('click', e => { if (e.target===m) m.classList.remove('open'); })
 );
-function populateProjSel(selId) {
+function populateProjSel(selId, overseasOnly) {
   const el = document.getElementById(selId); if (!el) return;
+  let list = activeProjs();
+  if (overseasOnly) list = list.filter(p => !isDomesticCountry(p.country));
   el.innerHTML = '<option value="">選択してください</option>' +
-    activeProjs().map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+    list.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
 }
 
 // ── Project CRUD ──
@@ -1198,13 +1209,13 @@ function openRemitAdd() {
   document.getElementById('rm-id').value = '';
   ['rm-planned','rm-actual','rm-date','rm-notes'].forEach(i=>{ const el=document.getElementById(i); if(el) el.value=''; });
   document.getElementById('rm-quarter').value = 'Q1';
-  populateProjSel('rm-proj');
+  populateProjSel('rm-proj', true);
   document.getElementById('remit-modal-title').textContent = '✈️ 送金記録追加';
   document.getElementById('remit-modal').classList.add('open');
 }
 function openRemitEdit(id) {
   const r = remittances.find(x=>x.id===id); if (!r) return;
-  populateProjSel('rm-proj');
+  populateProjSel('rm-proj', true);
   document.getElementById('rm-id').value      = r.id;
   document.getElementById('rm-proj').value    = r.projId;
   document.getElementById('rm-quarter').value = r.quarter;
@@ -1274,11 +1285,39 @@ function rpFmt(n) { return (n < 0 ? '▲' : '') + Math.abs(n).toLocaleString() +
 
 function rpEvaluateProject(p) {
   var pDonors = donors.filter(function (d) { return d.projId === p.id; });
-  var pRemits = remittances.filter(function (r) { return r.projId === p.id; });
   var pendingList = pDonors.filter(function (d) { return d.result === '申請中'; });
   var pendingSum = pendingList.reduce(function (s, d) { return s + (d.applied || 0); }, 0);
-
   var confTotal = confirmedTotal(p);
+
+  // ── 日本／緊急救援：海外送金の±計算は行わず、目標調達額に対する
+  //    確定資金・不足額のみで判定する ──
+  if (isDomesticCountry(p.country)) {
+    var gap = (p.target || 0) - confTotal;
+    var status, headline, action;
+    if (gap > 0 && pendingList.length === 0) {
+      status = 'warning';
+      headline = '目標まで' + gap.toLocaleString() + '円不足（申請中の助成金なし）';
+      action = '新規の資金調達（助成金申請 or 寄付募集）に着手してください。';
+    } else if (gap > 0) {
+      status = 'watch';
+      headline = '目標まで' + gap.toLocaleString() + '円不足（申請中案件の結果待ち）';
+      action = '申請中の' + pendingList.length + '件（計' + pendingSum.toLocaleString() +
+                '円）の結果を確認し、不採択の場合は代替の資金源を検討してください。';
+    } else {
+      status = 'safe';
+      headline = '目標調達額に対し資金は確保されています';
+      action = '';
+    }
+    return {
+      project: p, status: status, headline: headline, action: action,
+      confirmedTotal: confTotal, actualSoFar: null, remainingPlanned: null,
+      overCommitted: 0, futureGap: Math.max(0, gap),
+      pendingSum: pendingSum, pendingCount: pendingList.length, isDomestic: true
+    };
+  }
+
+  // ── 海外事業国（ラオス・カンボジア・ベトナム）：送金実績との±で判定 ──
+  var pRemits = remittances.filter(function (r) { return r.projId === p.id; });
   var actualSoFar = pRemits.reduce(function (s, r) { return s + (r.actual || 0); }, 0);
   var plannedTotal = pRemits.reduce(function (s, r) { return s + (r.planned || 0); }, 0);
   var remainingPlanned = Math.max(0, plannedTotal - actualSoFar);
@@ -1402,8 +1441,12 @@ function renderAlertsPage() {
       html += '<div class="rp-title">' + item.project.name + '　' + m.label + '</div>';
       html += '<div class="rp-detail">' + item.headline;
       html += '｜確定資金 ' + item.confirmedTotal.toLocaleString() + '円';
-      html += '／送金実績 ' + item.actualSoFar.toLocaleString() + '円';
-      html += '／残り送金計画 ' + item.remainingPlanned.toLocaleString() + '円';
+      if (item.isDomestic) {
+        html += '／目標調達額 ' + (item.project.target||0).toLocaleString() + '円';
+      } else {
+        html += '／送金実績 ' + item.actualSoFar.toLocaleString() + '円';
+        html += '／残り送金計画 ' + item.remainingPlanned.toLocaleString() + '円';
+      }
       if (item.pendingCount > 0) {
         html += '／申請中 ' + item.pendingCount + '件（計 ' + item.pendingSum.toLocaleString() + '円）';
       }
@@ -1532,6 +1575,11 @@ function runVerification() {
   (typeof rpEvaluateAll === 'function' && typeof renderRiskBanner === 'function' && typeof renderAlertsPage === 'function')
     ? pass('資金リスクパネル 関数定義OK')
     : fail('資金リスクパネル 未定義');
+
+  console.log('[⑨ 国マスタ（日本・緊急救援の追加）]');
+  (ALL_COUNTRIES.indexOf('日本') !== -1 && ALL_COUNTRIES.indexOf('緊急救援') !== -1 && COUNTRIES.indexOf('日本') === -1)
+    ? pass('日本・緊急救援 がALL_COUNTRIESに登録済み／海外送金対象COUNTRIESには含まれない')
+    : fail('国マスタの設定に不整合あり');
 
   console.log('─────────────────────────────────');
   console.log('検証完了: OK ' + ok + '件  NG ' + ng + '件');
