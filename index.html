@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>海外事業管理システム | NGO Operations v2</title>
+<title>プロジェクト資金管理システム | NGO Operations v2</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=BIZ+UDPGothic:wght@400;700&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -291,7 +291,7 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
 <!-- ══════════════ SIDEBAR ══════════════ -->
 <nav class="sidebar">
   <div class="logo">
-    <div class="logo-title" style="font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;">海外事業<br>管理システム</div>
+    <div class="logo-title" style="font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;">プロジェクト<br>資金管理システム</div>
     <div class="logo-sub" style="letter-spacing:1.5px;">EFA JAPAN | NGO Ops v3.0</div>
   </div>
   <div class="nav">
@@ -761,7 +761,7 @@ function renderDashboard() {
     </div>`).join('')}
   </div>`;
 
-  // 国別充足率バー（海外事業国＋日本・緊急救援。いずれも目標調達額に対する確定資金の割合）
+  // 国別充足率バー（プロジェクト国＋日本・緊急救援。いずれも目標調達額に対する確定資金の割合）
   document.getElementById('d-country-bars').innerHTML = ALL_COUNTRIES.map(c => {
     const cp   = ps.filter(p=>p.country===c);
     if (!cp.length) return '';
@@ -1316,7 +1316,7 @@ function rpEvaluateProject(p) {
     };
   }
 
-  // ── 海外事業国（ラオス・カンボジア・ベトナム）：送金実績との±で判定 ──
+  // ── プロジェクト国（ラオス・カンボジア・ベトナム）：送金実績との±で判定 ──
   var pRemits = remittances.filter(function (r) { return r.projId === p.id; });
   var actualSoFar = pRemits.reduce(function (s, r) { return s + (r.actual || 0); }, 0);
   var plannedTotal = pRemits.reduce(function (s, r) { return s + (r.planned || 0); }, 0);
