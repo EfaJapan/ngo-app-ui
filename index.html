@@ -258,19 +258,28 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
 .gh-btn:disabled{opacity:.5;cursor:not-allowed;}
 .gh-stat{font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
-/* ═══════ 資金リスク常設パネル ═══════ */
-#risk-panel{position:sticky;top:0;z-index:500;font-family:inherit;
-  border-bottom:1px solid var(--border);background:var(--surface);}
-#risk-panel .rp-head{display:flex;align-items:center;gap:12px;padding:10px 16px;cursor:pointer;flex-wrap:wrap;}
-#risk-panel .rp-badge{font-weight:700;white-space:nowrap;}
-#risk-panel .rp-summary{color:var(--text-muted);font-size:12px;flex:1;min-width:200px;}
-#risk-panel .rp-toggle{font-size:12px;color:var(--text-muted);white-space:nowrap;}
-#risk-panel .rp-body{padding:0 16px 14px 16px;}
-#risk-panel .rp-row{display:flex;gap:10px;align-items:flex-start;
+/* ═══════ 資金アラート：各ページ上段の常設バナー（クリックで専用ページへ） ═══════ */
+#risk-banner{cursor:pointer;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;font-size:12px;border-bottom:1px solid var(--border);
+  transition:filter .15s;}
+#risk-banner:hover{filter:brightness(1.15);}
+#risk-banner .rb-badge{font-weight:700;white-space:nowrap;}
+#risk-banner .rb-summary{color:inherit;opacity:.85;flex:1;min-width:200px;}
+#risk-banner .rb-link{font-weight:600;white-space:nowrap;}
+
+/* ═══════ 資金アラート 専用ページ ═══════ */
+.rp-row{display:flex;gap:10px;align-items:flex-start;
   border-left:3px solid transparent;background:var(--surface2);
-  border-radius:4px;padding:8px 10px;margin-top:8px;}
-#risk-panel .rp-row .rp-title{font-weight:600;font-size:13px;}
-#risk-panel .rp-row .rp-detail{color:var(--text-muted);font-size:12px;margin-top:2px;}
+  border-radius:6px;padding:10px 14px;margin-bottom:10px;}
+.rp-row .rp-title{font-weight:600;font-size:14px;}
+.rp-row .rp-detail{color:var(--text-muted);font-size:12px;margin-top:3px;}
+.rp-row .rp-action{font-size:12px;font-weight:700;margin-top:7px;}
+.rp-summary-card{display:flex;flex-wrap:wrap;gap:24px;padding:14px 18px;
+  border-radius:8px;border:1px solid var(--border);background:var(--surface);
+  margin-bottom:18px;}
+.rp-summary-card .rp-sc-item{font-size:12px;color:var(--text-muted);}
+.rp-summary-card .rp-sc-item b{display:block;font-size:16px;color:var(--text);
+  font-family:'DM Mono',monospace;margin-top:2px;}
 </style>
 </head>
 <body>
@@ -284,6 +293,7 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
   <div class="nav">
     <div class="nav-section">メイン</div>
     <div class="nav-item active" onclick="showSection('dashboard')"><span>📊</span> ダッシュボード</div>
+    <div class="nav-item" onclick="showSection('alerts')"><span>🚨</span> 資金アラート<span class="notif" id="alert-notif">0</span></div>
     <div class="nav-section">管理台帳</div>
     <div class="nav-item" onclick="showSection('projects')"><span>🗂</span> プロジェクト管理<span class="notif" id="proj-notif">0</span></div>
     <div class="nav-item" onclick="showSection('donors')"><span>💰</span> 助成金・ドナー</div>
@@ -300,8 +310,6 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
 
 <!-- ══════════════ MAIN ══════════════ -->
 <main class="main">
-  <!-- ══════════════ 資金リスク常設パネル（常時表示・自動更新） ══════════════ -->
-  <div id="risk-panel"></div>
   <div class="topbar">
     <div class="page-title"><span id="tb-icon">📊</span><span id="tb-title">ダッシュボード</span></div>
     <div class="topbar-r" style="display:flex;align-items:center;gap:10px;">
@@ -317,6 +325,8 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
       <button class="btn btn-ghost btn-sm" onclick="ghOpenConfig()" title="GitHub設定">⚙</button>
     </div>
   </div>
+  <!-- ══════ 資金アラート：常設バナー（クリックで専用ページへ） ══════ -->
+  <div id="risk-banner" onclick="showSection('alerts')"></div>
   <div class="content">
 
     <!-- ─── DASHBOARD ─── -->
@@ -335,6 +345,11 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
         <div class="card"><div class="card-header"><div class="card-title">🌏 国別 資金充足率</div></div><div class="card-body" id="d-country-bars"></div></div>
         <div class="card"><div class="card-header"><div class="card-title">✈️ 四半期別 送金実施率</div></div><div class="card-body" id="d-remit-bars"></div></div>
       </div>
+    </section>
+
+    <!-- ─── 資金アラート（専用ページ） ─── -->
+    <section class="section" id="section-alerts">
+      <div id="alerts-container"></div>
     </section>
 
     <!-- ─── PROJECTS ─── -->
@@ -1227,6 +1242,7 @@ function deleteRemit(id) {
 // ═══════════════════════════════════════════
 const SEC_META = {
   dashboard:  {icon:'📊', title:'ダッシュボード'},
+  alerts:     {icon:'🚨', title:'資金アラート：今やるべきこと'},
   projects:   {icon:'🗂', title:'プロジェクト・管理費管理'},
   donors:     {icon:'💰', title:'助成金・ドナー管理'},
   remittance: {icon:'✈️', title:'海外送金管理（四半期別）'},
@@ -1271,23 +1287,33 @@ function rpEvaluateProject(p) {
   var availableRemaining = confTotal - actualSoFar;
   var futureGap = remainingPlanned - availableRemaining;
 
-  var status, headline;
+  var status, headline, action;
   if (overCommitted > 0) {
     status = 'critical';
     headline = '確定資金を' + overCommitted.toLocaleString() + '円超えて既に送金済み';
+    if (pendingList.length > 0) {
+      action = '追加資金の確保を急ぐか、残りの送金を一時停止してください。申請中の' + pendingList.length +
+               '件（計' + pendingSum.toLocaleString() + '円）の結果を先方に確認・催促してください。';
+    } else {
+      action = '確定資金の登録が無いまま送金されています。財源（ベース確定額 or 採択ドナー）の紐付け登録を確認してください。';
+    }
   } else if (futureGap > 0) {
     status = 'warning';
     headline = '残り送金計画のうち' + futureGap.toLocaleString() + '円分の資金裏付けが未確定';
+    action = '残り' + futureGap.toLocaleString() + '円について、新規資金の確保か送金額の削減を今のうちに判断してください。';
   } else if (pendingSum > 0 && confTotal < (p.target || 0)) {
     status = 'watch';
     headline = '目標まで' + ((p.target || 0) - confTotal).toLocaleString() + '円不足（申請中案件の結果待ち）';
+    action = '申請中の' + pendingList.length + '件（計' + pendingSum.toLocaleString() +
+              '円）の結果を確認し、不採択の場合は代替の資金源を検討してください。';
   } else {
     status = 'safe';
     headline = '確定資金の範囲内で計画が収まっています';
+    action = '';
   }
 
   return {
-    project: p, status: status, headline: headline,
+    project: p, status: status, headline: headline, action: action,
     confirmedTotal: confTotal, actualSoFar: actualSoFar,
     remainingPlanned: remainingPlanned, overCommitted: overCommitted,
     futureGap: futureGap, pendingSum: pendingSum, pendingCount: pendingList.length
@@ -1318,61 +1344,81 @@ function rpEvaluateAll(year) {
   return { year: year, projects: list, totals: totals, overallStatus: overallStatus, overallOverCommitted: overallOverCommitted, overallFutureGap: overallFutureGap };
 }
 
-function renderRiskPanel() {
-  var container = document.getElementById('risk-panel');
-  if (!container) return;
+function renderRiskBanner() {
+  var banner = document.getElementById('risk-banner');
+  if (!banner) return;
   var data = rpEvaluateAll(activeYear);
   var meta = RP_STATUS_META[data.overallStatus];
-  var wasCollapsed = container.getAttribute('data-collapsed') === '1';
+  var flaggedCount = data.projects.filter(function (i) { return i.status !== 'safe'; }).length;
 
-  var html = '<div class="rp-head" onclick="rpToggle()">';
-  html += '<span class="rp-badge" style="color:' + meta.color + '">' + meta.label + '</span>';
-  html += '<span class="rp-summary">' + data.year + '年度｜確定資金合計 ' + data.totals.confirmedTotal.toLocaleString() +
-          '円／送金実績 ' + data.totals.actualSoFar.toLocaleString() + '円／残り送金計画 ' +
-          data.totals.remainingPlanned.toLocaleString() + '円';
+  banner.style.background = meta.color + '20';
+  banner.style.color = meta.color;
+  banner.style.borderLeft = '4px solid ' + meta.color;
+
+  var html = '<span class="rb-badge">' + meta.label + '</span>';
+  html += '<span class="rb-summary">' + data.year + '年度｜確定資金合計 ' + data.totals.confirmedTotal.toLocaleString() +
+          '円／送金実績 ' + data.totals.actualSoFar.toLocaleString() + '円';
   if (data.overallOverCommitted > 0) {
     html += '　→ 既に確定資金超過 ' + rpFmt(data.overallOverCommitted);
   } else if (data.overallFutureGap > 0) {
     html += '　→ このまま送金すると ' + rpFmt(data.overallFutureGap) + ' 分の資金不足見込み';
   }
+  if (flaggedCount > 0) html += '（対応が必要なプロジェクト ' + flaggedCount + '件）';
   html += '</span>';
-  html += '<span class="rp-toggle">' + (wasCollapsed ? '▼ 詳細を表示' : '▲ 詳細を隠す') + '</span>';
+  html += '<span class="rb-link">詳しく見る ›</span>';
+
+  banner.innerHTML = html;
+
+  var notif = document.getElementById('alert-notif');
+  if (notif) notif.textContent = flaggedCount;
+}
+
+function renderAlertsPage() {
+  var container = document.getElementById('alerts-container');
+  if (!container) return;
+  var data = rpEvaluateAll(activeYear);
+
+  var html = '<div class="rp-summary-card">';
+  html += '<div class="rp-sc-item">確定資金合計<b>' + data.totals.confirmedTotal.toLocaleString() + '円</b></div>';
+  html += '<div class="rp-sc-item">送金実績<b>' + data.totals.actualSoFar.toLocaleString() + '円</b></div>';
+  html += '<div class="rp-sc-item">残り送金計画<b>' + data.totals.remainingPlanned.toLocaleString() + '円</b></div>';
+  if (data.overallOverCommitted > 0) {
+    html += '<div class="rp-sc-item">確定資金超過額<b style="color:' + RP_STATUS_META.critical.color + '">' + data.overallOverCommitted.toLocaleString() + '円</b></div>';
+  } else if (data.overallFutureGap > 0) {
+    html += '<div class="rp-sc-item">見込み資金不足額<b style="color:' + RP_STATUS_META.warning.color + '">' + data.overallFutureGap.toLocaleString() + '円</b></div>';
+  }
   html += '</div>';
 
-  if (!wasCollapsed) {
-    html += '<div class="rp-body">';
-    var flagged = data.projects.filter(function (i) { return i.status !== 'safe'; });
-    if (flagged.length === 0) {
-      html += '<div class="rp-detail">全プロジェクトが確定資金の範囲内です。</div>';
-    } else {
-      flagged.forEach(function (item) {
-        var m = RP_STATUS_META[item.status];
-        html += '<div class="rp-row" style="border-left-color:' + m.color + '">';
-        html += '<div style="flex:1">';
-        html += '<div class="rp-title">' + item.project.name + '　' + m.label + '</div>';
-        html += '<div class="rp-detail">' + item.headline;
-        html += '｜確定資金 ' + item.confirmedTotal.toLocaleString() + '円';
-        html += '／送金実績 ' + item.actualSoFar.toLocaleString() + '円';
-        html += '／残り送金計画 ' + item.remainingPlanned.toLocaleString() + '円';
-        if (item.pendingCount > 0) {
-          html += '／申請中 ' + item.pendingCount + '件（計 ' + item.pendingSum.toLocaleString() + '円）';
-        }
-        html += '</div></div></div>';
-      });
+  var flagged = data.projects.filter(function (i) { return i.status !== 'safe'; });
+  var safeCount = data.projects.length - flagged.length;
+
+  if (flagged.length === 0) {
+    html += '<div class="rp-detail">現時点で対応が必要なプロジェクトはありません。</div>';
+  } else {
+    flagged.forEach(function (item) {
+      var m = RP_STATUS_META[item.status];
+      html += '<div class="rp-row" style="border-left-color:' + m.color + '">';
+      html += '<div style="flex:1">';
+      html += '<div class="rp-title">' + item.project.name + '　' + m.label + '</div>';
+      html += '<div class="rp-detail">' + item.headline;
+      html += '｜確定資金 ' + item.confirmedTotal.toLocaleString() + '円';
+      html += '／送金実績 ' + item.actualSoFar.toLocaleString() + '円';
+      html += '／残り送金計画 ' + item.remainingPlanned.toLocaleString() + '円';
+      if (item.pendingCount > 0) {
+        html += '／申請中 ' + item.pendingCount + '件（計 ' + item.pendingSum.toLocaleString() + '円）';
+      }
+      html += '</div>';
+      if (item.action) {
+        html += '<div class="rp-action" style="color:' + m.color + '">👉 対応：' + item.action + '</div>';
+      }
+      html += '</div></div>';
+    });
+    if (safeCount > 0) {
+      html += '<div class="rp-detail" style="margin-top:10px">他 ' + safeCount + '件のプロジェクトは確定資金の範囲内です。</div>';
     }
-    html += '</div>';
   }
 
   container.innerHTML = html;
-  container.setAttribute('data-collapsed', wasCollapsed ? '1' : '0');
-}
-
-function rpToggle() {
-  var container = document.getElementById('risk-panel');
-  if (!container) return;
-  var collapsed = container.getAttribute('data-collapsed') === '1';
-  container.setAttribute('data-collapsed', collapsed ? '0' : '1');
-  renderRiskPanel();
 }
 
 // ═══════════════════════════════════════════
@@ -1383,7 +1429,8 @@ function renderAll() {
   renderProjects();
   renderDonors(donorFilter);
   renderRemittances();
-  renderRiskPanel();
+  renderRiskBanner();
+  renderAlertsPage();
 }
 
 // ═══════════════════════════════════════════
@@ -1482,7 +1529,7 @@ function runVerification() {
     : fail('年度フィルタに不整合あり');
 
   console.log('[⑧ 資金リスク常設パネル]');
-  (typeof rpEvaluateAll === 'function' && typeof renderRiskPanel === 'function')
+  (typeof rpEvaluateAll === 'function' && typeof renderRiskBanner === 'function' && typeof renderAlertsPage === 'function')
     ? pass('資金リスクパネル 関数定義OK')
     : fail('資金リスクパネル 未定義');
 
