@@ -257,6 +257,20 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
 .gh-btn:hover{background:#003A70;}
 .gh-btn:disabled{opacity:.5;cursor:not-allowed;}
 .gh-stat{font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* ═══════ 資金リスク常設パネル ═══════ */
+#risk-panel{position:sticky;top:0;z-index:500;font-family:inherit;
+  border-bottom:1px solid var(--border);background:var(--surface);}
+#risk-panel .rp-head{display:flex;align-items:center;gap:12px;padding:10px 16px;cursor:pointer;flex-wrap:wrap;}
+#risk-panel .rp-badge{font-weight:700;white-space:nowrap;}
+#risk-panel .rp-summary{color:var(--text-muted);font-size:12px;flex:1;min-width:200px;}
+#risk-panel .rp-toggle{font-size:12px;color:var(--text-muted);white-space:nowrap;}
+#risk-panel .rp-body{padding:0 16px 14px 16px;}
+#risk-panel .rp-row{display:flex;gap:10px;align-items:flex-start;
+  border-left:3px solid transparent;background:var(--surface2);
+  border-radius:4px;padding:8px 10px;margin-top:8px;}
+#risk-panel .rp-row .rp-title{font-weight:600;font-size:13px;}
+#risk-panel .rp-row .rp-detail{color:var(--text-muted);font-size:12px;margin-top:2px;}
 </style>
 </head>
 <body>
@@ -286,6 +300,8 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
 
 <!-- ══════════════ MAIN ══════════════ -->
 <main class="main">
+  <!-- ══════════════ 資金リスク常設パネル（常時表示・自動更新） ══════════════ -->
+  <div id="risk-panel"></div>
   <div class="topbar">
     <div class="page-title"><span id="tb-icon">📊</span><span id="tb-title">ダッシュボード</span></div>
     <div class="topbar-r" style="display:flex;align-items:center;gap:10px;">
@@ -1229,6 +1245,137 @@ function showSection(id) {
 }
 
 // ═══════════════════════════════════════════
+// 資金リスク常設パネル（大赤字回避のための常時監視）
+// ═══════════════════════════════════════════
+var RP_STATUS_META = {
+  critical: { label: '🔴 危険：既に資金超過', color: '#f74f6a' },
+  warning:  { label: '🟠 警戒：このままだと資金超過', color: '#f77b4f' },
+  watch:    { label: '🟡 要注意：申請結果待ち', color: '#f7c94f' },
+  safe:     { label: '🟢 安全：確定資金の範囲内', color: '#38d9a9' }
+};
+
+function rpFmt(n) { return (n < 0 ? '▲' : '') + Math.abs(n).toLocaleString() + '円'; }
+
+function rpEvaluateProject(p) {
+  var pDonors = donors.filter(function (d) { return d.projId === p.id; });
+  var pRemits = remittances.filter(function (r) { return r.projId === p.id; });
+  var pendingList = pDonors.filter(function (d) { return d.result === '申請中'; });
+  var pendingSum = pendingList.reduce(function (s, d) { return s + (d.applied || 0); }, 0);
+
+  var confTotal = confirmedTotal(p);
+  var actualSoFar = pRemits.reduce(function (s, r) { return s + (r.actual || 0); }, 0);
+  var plannedTotal = pRemits.reduce(function (s, r) { return s + (r.planned || 0); }, 0);
+  var remainingPlanned = Math.max(0, plannedTotal - actualSoFar);
+
+  var overCommitted = actualSoFar - confTotal;
+  var availableRemaining = confTotal - actualSoFar;
+  var futureGap = remainingPlanned - availableRemaining;
+
+  var status, headline;
+  if (overCommitted > 0) {
+    status = 'critical';
+    headline = '確定資金を' + overCommitted.toLocaleString() + '円超えて既に送金済み';
+  } else if (futureGap > 0) {
+    status = 'warning';
+    headline = '残り送金計画のうち' + futureGap.toLocaleString() + '円分の資金裏付けが未確定';
+  } else if (pendingSum > 0 && confTotal < (p.target || 0)) {
+    status = 'watch';
+    headline = '目標まで' + ((p.target || 0) - confTotal).toLocaleString() + '円不足（申請中案件の結果待ち）';
+  } else {
+    status = 'safe';
+    headline = '確定資金の範囲内で計画が収まっています';
+  }
+
+  return {
+    project: p, status: status, headline: headline,
+    confirmedTotal: confTotal, actualSoFar: actualSoFar,
+    remainingPlanned: remainingPlanned, overCommitted: overCommitted,
+    futureGap: futureGap, pendingSum: pendingSum, pendingCount: pendingList.length
+  };
+}
+
+function rpEvaluateAll(year) {
+  var order = { critical: 0, warning: 1, watch: 2, safe: 3 };
+  var list = projects.filter(function (p) { return p.year === year; }).map(rpEvaluateProject);
+  list.sort(function (a, b) { return order[a.status] - order[b.status]; });
+
+  var totals = list.reduce(function (acc, item) {
+    acc.confirmedTotal += item.confirmedTotal;
+    acc.actualSoFar += item.actualSoFar;
+    acc.remainingPlanned += item.remainingPlanned;
+    return acc;
+  }, { confirmedTotal: 0, actualSoFar: 0, remainingPlanned: 0 });
+
+  var overallOverCommitted = totals.actualSoFar - totals.confirmedTotal;
+  var overallAvailable = totals.confirmedTotal - totals.actualSoFar;
+  var overallFutureGap = totals.remainingPlanned - overallAvailable;
+
+  var overallStatus = 'safe';
+  if (overallOverCommitted > 0) overallStatus = 'critical';
+  else if (overallFutureGap > 0) overallStatus = 'warning';
+  else if (list.some(function (i) { return i.status === 'watch'; })) overallStatus = 'watch';
+
+  return { year: year, projects: list, totals: totals, overallStatus: overallStatus, overallOverCommitted: overallOverCommitted, overallFutureGap: overallFutureGap };
+}
+
+function renderRiskPanel() {
+  var container = document.getElementById('risk-panel');
+  if (!container) return;
+  var data = rpEvaluateAll(activeYear);
+  var meta = RP_STATUS_META[data.overallStatus];
+  var wasCollapsed = container.getAttribute('data-collapsed') === '1';
+
+  var html = '<div class="rp-head" onclick="rpToggle()">';
+  html += '<span class="rp-badge" style="color:' + meta.color + '">' + meta.label + '</span>';
+  html += '<span class="rp-summary">' + data.year + '年度｜確定資金合計 ' + data.totals.confirmedTotal.toLocaleString() +
+          '円／送金実績 ' + data.totals.actualSoFar.toLocaleString() + '円／残り送金計画 ' +
+          data.totals.remainingPlanned.toLocaleString() + '円';
+  if (data.overallOverCommitted > 0) {
+    html += '　→ 既に確定資金超過 ' + rpFmt(data.overallOverCommitted);
+  } else if (data.overallFutureGap > 0) {
+    html += '　→ このまま送金すると ' + rpFmt(data.overallFutureGap) + ' 分の資金不足見込み';
+  }
+  html += '</span>';
+  html += '<span class="rp-toggle">' + (wasCollapsed ? '▼ 詳細を表示' : '▲ 詳細を隠す') + '</span>';
+  html += '</div>';
+
+  if (!wasCollapsed) {
+    html += '<div class="rp-body">';
+    var flagged = data.projects.filter(function (i) { return i.status !== 'safe'; });
+    if (flagged.length === 0) {
+      html += '<div class="rp-detail">全プロジェクトが確定資金の範囲内です。</div>';
+    } else {
+      flagged.forEach(function (item) {
+        var m = RP_STATUS_META[item.status];
+        html += '<div class="rp-row" style="border-left-color:' + m.color + '">';
+        html += '<div style="flex:1">';
+        html += '<div class="rp-title">' + item.project.name + '　' + m.label + '</div>';
+        html += '<div class="rp-detail">' + item.headline;
+        html += '｜確定資金 ' + item.confirmedTotal.toLocaleString() + '円';
+        html += '／送金実績 ' + item.actualSoFar.toLocaleString() + '円';
+        html += '／残り送金計画 ' + item.remainingPlanned.toLocaleString() + '円';
+        if (item.pendingCount > 0) {
+          html += '／申請中 ' + item.pendingCount + '件（計 ' + item.pendingSum.toLocaleString() + '円）';
+        }
+        html += '</div></div></div>';
+      });
+    }
+    html += '</div>';
+  }
+
+  container.innerHTML = html;
+  container.setAttribute('data-collapsed', wasCollapsed ? '1' : '0');
+}
+
+function rpToggle() {
+  var container = document.getElementById('risk-panel');
+  if (!container) return;
+  var collapsed = container.getAttribute('data-collapsed') === '1';
+  container.setAttribute('data-collapsed', collapsed ? '0' : '1');
+  renderRiskPanel();
+}
+
+// ═══════════════════════════════════════════
 // RENDER ALL
 // ═══════════════════════════════════════════
 function renderAll() {
@@ -1236,6 +1383,7 @@ function renderAll() {
   renderProjects();
   renderDonors(donorFilter);
   renderRemittances();
+  renderRiskPanel();
 }
 
 // ═══════════════════════════════════════════
@@ -1332,6 +1480,11 @@ function runVerification() {
   yearOk
     ? pass('全' + ap.length + '件が' + activeYear + '年度に正しくフィルタ済み')
     : fail('年度フィルタに不整合あり');
+
+  console.log('[⑧ 資金リスク常設パネル]');
+  (typeof rpEvaluateAll === 'function' && typeof renderRiskPanel === 'function')
+    ? pass('資金リスクパネル 関数定義OK')
+    : fail('資金リスクパネル 未定義');
 
   console.log('─────────────────────────────────');
   console.log('検証完了: OK ' + ok + '件  NG ' + ng + '件');
