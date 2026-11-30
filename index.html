@@ -316,6 +316,22 @@ body{font-size:13px;line-height:1.6;}
 .prow-val{font-family:'DM Mono',monospace;font-size:11px;color:var(--text-muted);white-space:nowrap;}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0;}
 
+/* ── インライン編集（ドナー表） ── */
+.ed{cursor:pointer;position:relative;}
+.ed:hover{background:#EEF5FD !important;box-shadow:inset 0 0 0 1px #B9D2EC;}
+.ed-in{width:100%;min-width:90px;font-size:11px;padding:3px 6px;border:1px solid var(--accent);border-radius:4px;background:#fff;color:var(--text);font-family:inherit;outline:none;}
+.ed-today{margin-left:4px;font-size:10px;padding:1px 6px;border-radius:4px;border:1px solid #BBD9F2;background:#E6F2FB;color:var(--accent2);cursor:pointer;white-space:nowrap;}
+.ed-today:hover{background:#CFE5F7;}
+.ed-hint{font-size:11px;color:var(--text-muted);}
+#section-donors .data-table td{white-space:nowrap;}
+#section-donors .data-table td.d-name{min-width:150px;white-space:normal;}
+.ed-flash td{animation:edflash 1.2s ease-out;}
+@keyframes edflash{from{background:#FFF4E0;}to{background:transparent;}}
+/* ── 未保存の変更 ── */
+.gh-btn.dirty{background:#C07A00;border-color:#9A6200;animation:dirtypulse 2s ease-in-out infinite;}
+.gh-btn.dirty:hover{background:#9A6200;}
+@keyframes dirtypulse{0%,100%{box-shadow:0 0 0 0 rgba(192,122,0,.45);}50%{box-shadow:0 0 0 5px rgba(192,122,0,0);}}
+
 /* ── Reminder settings ── */
 .rm-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;}
 .rm-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #EDF3F9;}
@@ -437,7 +453,7 @@ body{font-size:13px;line-height:1.6;}
       </div>
       <div class="table-wrap">
         <div class="table-toolbar">
-          <div style="font-size:12px;color:var(--text-muted)">ドナー <span class="badge b-gray" id="donor-count">0件</span></div>
+          <div style="font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:10px">ドナー <span class="badge b-gray" id="donor-count">0件</span><span class="ed-hint">✏️ セルをクリックするとその場で編集できます（Enterで確定・Escで取消）。最後に「☁️ 保存」を押してください。</span></div>
           <button class="btn btn-primary btn-sm" onclick="openDonorAdd()">＋ ドナー追加</button>
         </div>
         <div class="table-scroll">
@@ -1052,32 +1068,104 @@ function renderDonors(f) {
     tb.innerHTML = '<tr><td colspan="16"><div class="empty-state">データがありません</div></td></tr>';
     return;
   }
+  const E = (d, f, html, style) => `<td class="ed"${style?` style="${style}"`:''} onclick="edCell(this,'${d.id}','${f}')">${html}</td>`;
+  const dim = v => v ? escH(v) : '<span style="color:var(--text-dim)">—</span>';
   tb.innerHTML = data.map(d => {
     const proj = getProjById(d.projId);
     const ar   = adoptRate(d);
     const rb   = d.result==='採択'?'b-green':d.result==='不採択'?'b-red':'b-blue';
-    return `<tr>
-      <td><b>${d.name}</b></td>
-      <td style="font-size:11px;max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${proj?proj.name:'—'}</td>
-      <td><span class="prio-${d.priority.toLowerCase()}">${d.priority}</span></td>
-      <td style="font-size:10px;color:var(--text-muted);white-space:nowrap">${d.recruitPeriod||'—'}</td>
-      <td style="font-size:10px;color:var(--text-muted);white-space:nowrap">${d.decisionTiming||'—'}</td>
-      <td class="mono" style="font-size:11px;white-space:nowrap">${d.applied?fmtYen(d.applied):'—'}</td>
-      <td class="mono" style="font-size:11px;white-space:nowrap">${d.adopted?fmtYen(d.adopted):'—'}</td>
+    const payBtn = (!d.payConfirmDate && d.result==='採択') ? `<button class="ed-today" title="入金確認日を今日にする" onclick="event.stopPropagation();edToday('${d.id}')">＋今日</button>` : '';
+    return `<tr id="drow-${d.id}">
+      <td class="ed d-name" onclick="edCell(this,'${d.id}','name')"><b>${escH(d.name)}</b></td>
+      ${E(d,'projId', escH(proj?proj.name:'—'), 'font-size:11px;max-width:150px;overflow:hidden;text-overflow:ellipsis')}
+      ${E(d,'priority', `<span class="prio-${(d.priority||'C').toLowerCase()}">${escH(d.priority||'')}</span>`)}
+      ${E(d,'recruitPeriod', dim(d.recruitPeriod), 'font-size:10px;color:var(--text-muted)')}
+      ${E(d,'decisionTiming', dim(d.decisionTiming), 'font-size:10px;color:var(--text-muted)')}
+      ${E(d,'applied', d.applied?fmtYen(d.applied):dim(''), 'font-size:11px;font-family:DM Mono,monospace')}
+      ${E(d,'adopted', d.adopted?fmtYen(d.adopted):dim(''), 'font-size:11px;font-family:DM Mono,monospace')}
       <td>${ar!==null?`<span class="computed">${ar}%</span>`:'<span style="color:var(--text-dim)">—</span>'}</td>
-      <td><span class="badge ${rb}">${d.result}</span></td>
-      <td style="font-size:10px;color:var(--text-muted);white-space:nowrap">${d.applyDate||'—'}</td>
-      <td style="font-size:10px;color:var(--text-muted);white-space:nowrap">${d.resultDate||'—'}</td>
-      <td style="font-size:10px;color:var(--text-muted);white-space:nowrap">${d.payConfirmDate||'—'}</td>
-      <td style="font-size:10px;color:var(--text-muted);white-space:nowrap">${d.payment||'—'}</td>
-      <td>${d.url?`<a href="${d.url}" target="_blank" class="url-link">🔗リンク</a>`:'—'}</td>
-      <td style="font-size:10px;color:var(--text-muted);max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${d.notes||''}">${d.notes||'—'}</td>
+      ${E(d,'result', `<span class="badge ${rb}">${escH(d.result)}</span>`)}
+      ${E(d,'applyDate', dim(d.applyDate), 'font-size:10px;color:var(--text-muted)')}
+      ${E(d,'resultDate', dim(d.resultDate), 'font-size:10px;color:var(--text-muted)')}
+      <td class="ed" style="font-size:10px;color:var(--text-muted)" onclick="edCell(this,'${d.id}','payConfirmDate')">${dim(d.payConfirmDate)}${payBtn}</td>
+      ${E(d,'payment', dim(d.payment), 'font-size:10px;color:var(--text-muted)')}
+      <td class="ed" onclick="edCell(this,'${d.id}','url')">${d.url?`<a href="${escH(d.url)}" target="_blank" class="url-link" onclick="event.stopPropagation()">🔗開く</a>`:dim('')}</td>
+      ${E(d,'notes', dim(d.notes), 'font-size:10px;color:var(--text-muted);max-width:160px;overflow:hidden;text-overflow:ellipsis')}
       <td><div class="action-btns">
-        <button class="btn-edit" onclick="openDonorEdit('${d.id}')">✏️</button>
-        <button class="btn-del"  onclick="deleteDonor('${d.id}')">🗑</button>
+        <button class="btn-edit" title="まとめて編集" onclick="openDonorEdit('${d.id}')">✏️</button>
+        <button class="btn-del"  title="削除" onclick="deleteDonor('${d.id}')">🗑</button>
       </div></td>
     </tr>`;
   }).join('');
+}
+
+// ── ドナー表のインライン編集 ──
+var ED_FIELDS = {
+  name:{t:'text'}, projId:{t:'proj'}, priority:{t:'sel', o:['A','B','C']},
+  recruitPeriod:{t:'text'}, decisionTiming:{t:'text', ph:'例：2026年9月'},
+  applied:{t:'num'}, adopted:{t:'num'}, result:{t:'sel', o:['申請中','採択','不採択']},
+  applyDate:{t:'date'}, resultDate:{t:'date'}, payConfirmDate:{t:'date'}, payment:{t:'month'},
+  url:{t:'text', ph:'https://...'}, notes:{t:'text'}
+};
+var ED_ACTIVE = null;
+function edCell(td, id, field) {
+  if (td.querySelector('.ed-in')) return;
+  if (ED_ACTIVE) ED_ACTIVE.commit();
+  var d = donors.find(function(x){ return x.id === id; }); if (!d) return;
+  var F = ED_FIELDS[field]; if (!F) return;
+  var cur = d[field] == null ? '' : d[field];
+  var inp;
+  if (F.t === 'sel' || F.t === 'proj') {
+    inp = document.createElement('select');
+    var opts = F.t === 'proj'
+      ? activeProjs().map(function(p){ return [p.id, p.name]; })
+      : F.o.map(function(v){ return [v, v]; });
+    opts.forEach(function(o){ var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; inp.appendChild(op); });
+    inp.value = cur;
+  } else {
+    inp = document.createElement('input');
+    inp.type = F.t === 'num' ? 'number' : (F.t === 'text' ? 'text' : F.t);
+    if (F.ph) inp.placeholder = F.ph;
+    inp.value = cur === 0 && F.t === 'num' ? '' : cur;
+  }
+  inp.className = 'ed-in';
+  var done = false;
+  var ctl = {
+    commit: function() {
+      if (done) return; done = true; ED_ACTIVE = null;
+      var v = inp.value;
+      if (F.t === 'num') v = parseInt(String(v).replace(/[^\d]/g, ''), 10) || 0;
+      else if (typeof v === 'string') v = v.trim();
+      if (field === 'name' && !v) { showToast('❌ ドナー名は空にできません', 'err'); renderDonors(); return; }
+      if (String(v) === String(cur)) { renderDonors(); return; }
+      d[field] = v;
+      renderAll();
+      var tr = document.getElementById('drow-' + id); if (tr) tr.classList.add('ed-flash');
+      showToast('✏️ 変更しました。「☁️ 保存」で確定します', 'ok');
+    },
+    cancel: function() { if (done) return; done = true; ED_ACTIVE = null; renderDonors(); }
+  };
+  ED_ACTIVE = ctl;
+  inp.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { e.preventDefault(); ctl.commit(); }
+    else if (e.key === 'Escape') { e.preventDefault(); ctl.cancel(); }
+  });
+  inp.addEventListener('blur', function(){ setTimeout(ctl.commit, 0); });
+  if (inp.tagName === 'SELECT') inp.addEventListener('change', function(){ ctl.commit(); });
+  td.innerHTML = ''; td.appendChild(inp);
+  inp.focus();
+  if (inp.select && inp.type === 'text') inp.select();
+}
+function todayStr() {
+  var t = new Date();
+  return t.getFullYear() + '-' + String(t.getMonth()+1).padStart(2,'0') + '-' + String(t.getDate()).padStart(2,'0');
+}
+function edToday(id) {
+  var d = donors.find(function(x){ return x.id === id; }); if (!d) return;
+  d.payConfirmDate = todayStr();
+  renderAll();
+  var tr = document.getElementById('drow-' + id); if (tr) tr.classList.add('ed-flash');
+  showToast('💴 入金確認日を今日（' + d.payConfirmDate + '）にしました。「☁️ 保存」で確定します', 'ok');
 }
 function filterDonor(f, el) {
   document.querySelectorAll('#section-donors .view-tab').forEach(t=>t.classList.remove('active'));
@@ -1449,6 +1537,7 @@ function renderAll() {
   renderProjects();
   renderDonors(donorFilter);
   renderRemittances();
+  updateDirtyUI();
 }
 
 // ═══════════════════════════════════════════
@@ -1565,6 +1654,27 @@ var GH = {
   pat:   null,
 };
 
+// ── 未保存の変更の検知（データそのものは変えない） ──
+var SAVED_SNAP = null;
+function dataSnap() { return JSON.stringify([fiscalYears, projects, donors, remittances]); }
+function markSaved(snap) { SAVED_SNAP = snap || dataSnap(); updateDirtyUI(); }
+function isDirty() { return SAVED_SNAP !== null && dataSnap() !== SAVED_SNAP; }
+function updateDirtyUI() {
+  var btn = document.getElementById('gh-save-btn');
+  if (!btn || btn.disabled) return;
+  var dirty = isDirty();
+  btn.classList.toggle('dirty', dirty);
+  btn.textContent = dirty ? '☁️ 保存（未保存の変更あり）' : '☁️ 保存';
+  btn.title = dirty ? '変更がまだ GitHub に保存されていません' : '';
+}
+window.addEventListener('beforeunload', function(e) {
+  if (ED_ACTIVE) ED_ACTIVE.commit();
+  if (!isDirty()) return;
+  e.preventDefault();
+  e.returnValue = '保存していない変更があります。「☁️ 保存」を押してから閉じてください。';
+  return e.returnValue;
+});
+
 function ghPat() {
   if (!GH.pat) GH.pat = localStorage.getItem('gh_pat') || '';
   return GH.pat;
@@ -1649,6 +1759,7 @@ function ghLoad() {
       activeYear = Math.max.apply(null, fiscalYears.map(function(f){ return f.year; }));
     }
     renderYearSW(); updateYearSelects(); renderAll();
+    markSaved();
     var ts = data.savedAt ? new Date(data.savedAt).toLocaleString('ja-JP') : '';
     ghSetStat('✅ ' + ts, 'var(--accent2)');
     showToast('📂 データを読み込みました（プロジェクト:' + data.projects.length + '件）', 'ok');
@@ -1666,6 +1777,8 @@ function ghSave() {
   if (btn) btn.disabled = true;
   ghSetStat('⏳ 保存中...', 'var(--text-muted)');
 
+  if (ED_ACTIVE) ED_ACTIVE.commit();
+  var sendSnap = dataSnap();
   var json  = JSON.stringify(buildPayload(), null, 2);
   var bytes = new TextEncoder().encode(json);
   var bin   = String.fromCharCode.apply(null, bytes);
@@ -1677,9 +1790,11 @@ function ghSave() {
   fetch(ghApiUrl(), { method:'PUT', headers: ghHeaders(), body: JSON.stringify(body) })
   .then(function(res) {
     if (btn) btn.disabled = false;
+    updateDirtyUI();
     if (res.ok) {
       return res.json().then(function(j) {
         if (j.content) GH.sha = j.content.sha;
+        markSaved(sendSnap);
         var ts = new Date().toLocaleTimeString('ja-JP', {hour:'2-digit',minute:'2-digit'});
         ghSetStat('✅ ' + ts + ' 保存済', 'var(--accent2)');
         showToast('☁️ GitHubに保存しました', 'ok');
@@ -1694,6 +1809,7 @@ function ghSave() {
   })
   .catch(function(e) {
     if (btn) btn.disabled = false;
+    updateDirtyUI();
     ghSetStat('❌ エラー', 'var(--danger)');
     showToast('❌ ' + e.message, 'err');
   });
@@ -1956,6 +2072,8 @@ function saveToSharePoint() { ghSave(); }
 renderYearSW();
 updateYearSelects();
 renderAll();
+markSaved();
+setInterval(updateDirtyUI, 1500);
 
 document.addEventListener("DOMContentLoaded", function(){ ghLoad(); });
 if (document.readyState !== "loading") { setTimeout(ghLoad, 100); }
