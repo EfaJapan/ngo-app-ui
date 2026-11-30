@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>プロジェクト資金管理システム | NGO Operations v2</title>
+<title>海外事業管理システム | NGO Operations v2</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=BIZ+UDPGothic:wght@400;700&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -22,8 +22,6 @@
   --laos:#005EAD;        /* ラオス（EFAブルー） */
   --cambodia:#C00000;    /* カンボジア（レッド） */
   --vietnam:#007A50;     /* ベトナム（グリーン） */
-  --japan:#6C63FF;       /* 日本（パープル） */
-  --emergency:#FF8C00;   /* 緊急救援（オレンジ） */
 }
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;}
@@ -164,8 +162,6 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
 .b-laos{background:rgba(247,201,79,.12);color:var(--laos);border:1px solid rgba(247,201,79,.22);}
 .b-cambodia{background:rgba(247,79,106,.12);color:var(--cambodia);border:1px solid rgba(247,79,106,.22);}
 .b-vietnam{background:rgba(79,247,160,.12);color:var(--vietnam);border:1px solid rgba(79,247,160,.22);}
-.b-japan{background:rgba(108,99,255,.12);color:var(--japan);border:1px solid rgba(108,99,255,.22);}
-.b-emergency{background:rgba(255,140,0,.12);color:var(--emergency);border:1px solid rgba(255,140,0,.22);}
 .prio-a{color:var(--danger);font-weight:700;font-family:'DM Mono',monospace;}
 .prio-b{color:var(--warn);font-weight:700;font-family:'DM Mono',monospace;}
 .prio-c{color:var(--text-muted);font-weight:700;font-family:'DM Mono',monospace;}
@@ -262,28 +258,86 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
 .gh-btn:disabled{opacity:.5;cursor:not-allowed;}
 .gh-stat{font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
-/* ═══════ 資金アラート：各ページ上段の常設バナー（クリックで専用ページへ） ═══════ */
-#risk-banner{cursor:pointer;display:flex;align-items:center;gap:10px;
-  padding:8px 16px;font-size:12px;border-bottom:1px solid var(--border);
-  transition:filter .15s;}
-#risk-banner:hover{filter:brightness(1.15);}
-#risk-banner .rb-badge{font-weight:700;white-space:nowrap;}
-#risk-banner .rb-summary{color:inherit;opacity:.85;flex:1;min-width:200px;}
-#risk-banner .rb-link{font-weight:600;white-space:nowrap;}
+/* ══════ v3.1 ユーザーフレンドリー調整 ══════ */
+body{font-size:13px;line-height:1.6;}
+.content{padding:24px 28px 40px;max-width:1360px;}
+.card,.table-wrap,.kpi-card{border-radius:12px;box-shadow:0 1px 3px rgba(0,58,112,.06);}
+.data-table td{border-bottom:1px solid #E3ECF6;}
+.data-table tr:hover td{background:#F6FAFE;}
+.b-red{background:#FDECEC;color:var(--danger);border:1px solid #F5C6C6;}
+.b-green{background:#E6F2FB;color:var(--accent2);border:1px solid #BBD9F2;}
+.b-blue{background:#E6F0FA;color:var(--accent);border:1px solid #B9D2EC;}
+.b-gray{background:#EEF2F7;color:var(--text-muted);border:1px solid #D6DFEA;}
+.b-laos{background:#E6F0FA;color:var(--laos);border:1px solid #B9D2EC;}
+.b-cambodia{background:#FDECEC;color:var(--cambodia);border:1px solid #F5C6C6;}
+.b-vietnam{background:#E5F4EE;color:var(--vietnam);border:1px solid #B5DECB;}
+.io-toast.ok{background:rgba(0,94,173,.94);}
+.io-toast.err{background:rgba(192,0,0,.92);}
+.modal-overlay{background:rgba(0,30,60,.45);}
+.btn-local{background:#FFFFFF;border:1px solid var(--border);color:var(--accent);
+  padding:6px 12px;border-radius:6px;font-size:12px;font-family:'Noto Sans JP',sans-serif;
+  cursor:pointer;font-weight:500;transition:all .15s;}
+.btn-local:hover{border-color:var(--accent);background:#F2F7FC;}
 
-/* ═══════ 資金アラート 専用ページ ═══════ */
-.rp-row{display:flex;gap:10px;align-items:flex-start;
-  border-left:3px solid transparent;background:var(--surface2);
-  border-radius:6px;padding:10px 14px;margin-bottom:10px;}
-.rp-row .rp-title{font-weight:600;font-size:14px;}
-.rp-row .rp-detail{color:var(--text-muted);font-size:12px;margin-top:3px;}
-.rp-row .rp-action{font-size:12px;font-weight:700;margin-top:7px;}
-.rp-summary-card{display:flex;flex-wrap:wrap;gap:24px;padding:14px 18px;
-  border-radius:8px;border:1px solid var(--border);background:var(--surface);
-  margin-bottom:18px;}
-.rp-summary-card .rp-sc-item{font-size:12px;color:var(--text-muted);}
-.rp-summary-card .rp-sc-item b{display:block;font-size:16px;color:var(--text);
-  font-family:'DM Mono',monospace;margin-top:2px;}
+/* ── Dashboard v3.1 ── */
+.dh-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px;flex-wrap:wrap;}
+.dh-greet{font-size:20px;font-weight:700;color:var(--text);}
+.dh-status{font-size:13px;color:var(--text-muted);margin-top:4px;}
+.dh-date{font-size:11px;color:var(--text-dim);font-family:'DM Mono',monospace;}
+.kpi2-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;}
+.kpi2{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,58,112,.06);}
+.kpi2-lbl{font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:6px;}
+.kpi2-val{font-size:24px;font-weight:700;font-family:'DM Mono',monospace;color:var(--text);margin:6px 0 2px;line-height:1.2;}
+.kpi2-val small{font-size:12px;color:var(--text-muted);font-weight:500;margin-left:2px;}
+.kpi2-sub{font-size:11px;color:var(--text-muted);}
+.kpi2 .prog-track{height:6px;margin-top:10px;}
+.dh-grid{display:grid;grid-template-columns:3fr 2fr;gap:16px;margin-bottom:16px;}
+.dh-grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.card-header{background:#FAFCFE;}
+.card-title{font-size:13px;font-weight:700;}
+.todo{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid #EDF3F9;cursor:pointer;}
+.todo:last-child{border-bottom:none;}
+.todo:hover{background:#F8FBFE;}
+.todo-ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.todo-ic.t-blue{background:#E6F0FA;}.todo-ic.t-amber{background:#FFF4E0;}.todo-ic.t-gray{background:#EEF2F7;}.todo-ic.t-green{background:#E5F4EE;}
+.todo-main{flex:1;min-width:0;}
+.todo-title{font-size:13px;font-weight:600;}
+.todo-meta{font-size:11px;color:var(--text-muted);margin-top:2px;}
+.todo-go{font-size:11px;color:var(--accent);white-space:nowrap;align-self:center;}
+.dh-empty{padding:18px 6px;color:var(--text-muted);font-size:12px;text-align:center;}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;}
+.chip{flex:1;min-width:80px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;text-align:center;}
+.chip-n{font-size:20px;font-weight:700;font-family:'DM Mono',monospace;}
+.chip-l{font-size:11px;color:var(--text-muted);}
+.plist{display:flex;flex-direction:column;gap:12px;}
+.prow-hd{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:4px;gap:8px;}
+.prow-name{display:flex;align-items:center;gap:7px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.prow-val{font-family:'DM Mono',monospace;font-size:11px;color:var(--text-muted);white-space:nowrap;}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0;}
+
+/* ── Reminder settings ── */
+.rm-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;}
+.rm-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #EDF3F9;}
+.rm-row:last-child{border-bottom:none;}
+.rm-lbl{font-size:13px;font-weight:600;}
+.rm-desc{font-size:11px;color:var(--text-muted);margin-top:2px;}
+.switch{position:relative;width:40px;height:22px;flex-shrink:0;}
+.switch input{opacity:0;width:0;height:0;}
+.switch span{position:absolute;inset:0;background:#C8D8EC;border-radius:22px;cursor:pointer;transition:.2s;}
+.switch span::before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;}
+.switch input:checked + span{background:var(--accent);}
+.switch input:checked + span::before{transform:translateX(18px);}
+.rcp-table{width:100%;border-collapse:collapse;font-size:12px;}
+.rcp-table td{padding:5px 4px;}
+.rcp-table input{width:100%;}
+.mail-prev{background:#FAFCFE;border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-size:12px;line-height:1.8;white-space:pre-wrap;font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;color:var(--text);}
+.mail-subj{font-weight:700;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed var(--border);}
+.rm-next{font-family:'DM Mono',monospace;font-size:12px;color:var(--accent);}
+
+@media (max-width:1100px){
+  .kpi2-grid{grid-template-columns:repeat(2,1fr);}
+  .dh-grid,.dh-grid2,.rm-wrap{grid-template-columns:1fr;}
+}
 </style>
 </head>
 <body>
@@ -291,18 +345,18 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
 <!-- ══════════════ SIDEBAR ══════════════ -->
 <nav class="sidebar">
   <div class="logo">
-    <div class="logo-title" style="font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;">プロジェクト<br>資金管理システム</div>
-    <div class="logo-sub" style="letter-spacing:1.5px;">EFA JAPAN | NGO Ops v3.0</div>
+    <div class="logo-title" style="font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;">海外事業<br>管理システム</div>
+    <div class="logo-sub" style="letter-spacing:1.5px;">EFA JAPAN | NGO Ops v3.1</div>
   </div>
   <div class="nav">
     <div class="nav-section">メイン</div>
     <div class="nav-item active" onclick="showSection('dashboard')"><span>📊</span> ダッシュボード</div>
-    <div class="nav-item" onclick="showSection('alerts')"><span>🚨</span> 資金アラート<span class="notif" id="alert-notif">0</span></div>
     <div class="nav-section">管理台帳</div>
     <div class="nav-item" onclick="showSection('projects')"><span>🗂</span> プロジェクト管理<span class="notif" id="proj-notif">0</span></div>
     <div class="nav-item" onclick="showSection('donors')"><span>💰</span> 助成金・ドナー</div>
     <div class="nav-item" onclick="showSection('remittance')"><span>✈️</span> 海外送金管理</div>
     <div class="nav-section">システム</div>
+    <div class="nav-item" onclick="showSection('reminder')"><span>🔔</span> リマインダー設定</div>
     <div class="nav-item" onclick="showSection('schema')"><span>📐</span> DB設計・仕様書</div>
   </div>
   <div class="ysw">
@@ -317,43 +371,47 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
   <div class="topbar">
     <div class="page-title"><span id="tb-icon">📊</span><span id="tb-title">ダッシュボード</span></div>
     <div class="topbar-r" style="display:flex;align-items:center;gap:10px;">
-      <select id="editor-select" class="fselect" style="width:auto;padding:5px 9px;font-size:11px;" onchange="setEditor(this.value)" title="この端末で操作する人">
-        <option value="">編集者を選択</option>
-        <option value="関">関</option>
-        <option value="ミン">ミン</option>
-        <option value="鎌倉">鎌倉</option>
-      </select>
       <span class="gh-stat" id="gh-stat"></span>
       <span style="font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace" id="tb-year">2025年度</span>
+      <button class="btn-local" onclick="downloadLocal()" title="現在のデータを ngo_data.json としてこの端末にダウンロードします">💾 ローカル保存</button>
       <button class="gh-btn" id="gh-save-btn" onclick="ghSave()">☁️ 保存</button>
       <button class="btn btn-ghost btn-sm" onclick="ghOpenConfig()" title="GitHub設定">⚙</button>
     </div>
   </div>
-  <!-- ══════ 資金アラート：常設バナー（クリックで専用ページへ） ══════ -->
-  <div id="risk-banner" onclick="showSection('alerts')"></div>
   <div class="content">
 
     <!-- ─── DASHBOARD ─── -->
     <section class="section active" id="section-dashboard">
-      <div class="kpi-grid">
-        <div class="kpi-card blue"><div class="kpi-label">目標調達額合計</div><div class="kpi-value" id="d-target">—</div><div class="kpi-sub" id="d-proj-count"></div></div>
-        <div class="kpi-card green"><div class="kpi-label">確定資金総額</div><div class="kpi-value" id="d-conf">—</div><div class="kpi-sub">採択・確定済み</div></div>
-        <div class="kpi-card red"><div class="kpi-label">不足総額</div><div class="kpi-value" id="d-sh">—</div><div class="kpi-sub" id="d-sh-sub"></div></div>
-        <div class="kpi-card orange"><div class="kpi-label">平均送金実施率</div><div class="kpi-value" id="d-remit-rate">—</div><div class="kpi-sub">実績あり回の平均</div></div>
+      <div class="dh-hero">
+        <div>
+          <div class="dh-greet" id="dh-greet">こんにちは</div>
+          <div class="dh-status" id="dh-status"></div>
+        </div>
+        <div class="dh-date" id="dh-date"></div>
       </div>
-      <div class="dash-grid">
-        <div class="card"><div class="card-header"><div class="card-title">🚨 資金不足プロジェクト</div><span class="badge b-red" id="d-sh-cnt">0件</span></div><div class="card-body" id="d-sh-list"></div></div>
-        <div class="card"><div class="card-header"><div class="card-title">💰 ドナー申請状況</div></div><div class="card-body" id="d-donor-sum"></div></div>
-      </div>
-      <div class="dash-grid">
-        <div class="card"><div class="card-header"><div class="card-title">🌏 国別 資金充足率</div></div><div class="card-body" id="d-country-bars"></div></div>
-        <div class="card"><div class="card-header"><div class="card-title">✈️ 四半期別 送金実施率</div></div><div class="card-body" id="d-remit-bars"></div></div>
-      </div>
-    </section>
 
-    <!-- ─── 資金アラート（専用ページ） ─── -->
-    <section class="section" id="section-alerts">
-      <div id="alerts-container"></div>
+      <div class="kpi2-grid">
+        <div class="kpi2"><div class="kpi2-lbl">🎯 目標調達額</div><div class="kpi2-val" id="d-target">—</div><div class="kpi2-sub" id="d-proj-count"></div></div>
+        <div class="kpi2"><div class="kpi2-lbl">✅ 確定資金（充足率）</div><div class="kpi2-val" id="d-conf">—</div><div class="kpi2-sub" id="d-conf-sub"></div><div class="prog-track"><div class="prog-fill" id="d-conf-bar" style="width:0;background:var(--accent)"></div></div></div>
+        <div class="kpi2"><div class="kpi2-lbl">📌 目標まであと</div><div class="kpi2-val" id="d-sh">—</div><div class="kpi2-sub" id="d-sh-sub"></div></div>
+        <div class="kpi2"><div class="kpi2-lbl">✈️ 送金の進み具合</div><div class="kpi2-val" id="d-remit-rate">—</div><div class="kpi2-sub" id="d-remit-sub">送金予算に対する実績</div><div class="prog-track"><div class="prog-fill" id="d-remit-bar" style="width:0;background:var(--accent2)"></div></div></div>
+      </div>
+
+      <div class="dh-grid">
+        <div class="card"><div class="card-header"><div class="card-title">📝 確認しておきたいこと</div><span class="badge b-blue" id="d-todo-cnt">0件</span></div><div class="card-body" id="d-todo"></div></div>
+        <div class="card"><div class="card-header"><div class="card-title">💰 助成金・ドナーの状況</div></div><div class="card-body">
+          <div class="chip-row" id="d-donor-sum"></div>
+          <div style="font-size:11px;color:var(--text-muted);margin:14px 0 6px">これからの予定（入金予定月順）</div>
+          <div id="d-upcoming"></div>
+        </div></div>
+      </div>
+
+      <div class="dh-grid2">
+        <div class="card"><div class="card-header"><div class="card-title">🌏 国別の資金充足</div></div><div class="card-body"><div class="plist" id="d-country-bars"></div></div></div>
+        <div class="card"><div class="card-header"><div class="card-title">✈️ 事業別の送金進捗</div><span class="badge b-gray" id="d-remit-note"></span></div><div class="card-body"><div class="plist" id="d-remit-bars"></div></div></div>
+      </div>
+      <!-- 互換用（旧ID） -->
+      <span id="d-sh-cnt" style="display:none"></span><div id="d-sh-list" style="display:none"></div>
     </section>
 
     <!-- ─── PROJECTS ─── -->
@@ -363,8 +421,6 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
         <div class="view-tab" onclick="filterProj('ラオス',this)">ラオス</div>
         <div class="view-tab" onclick="filterProj('カンボジア',this)">カンボジア</div>
         <div class="view-tab" onclick="filterProj('ベトナム',this)">ベトナム</div>
-        <div class="view-tab" onclick="filterProj('日本',this)">日本</div>
-        <div class="view-tab" onclick="filterProj('緊急救援',this)">緊急救援</div>
         <div class="view-tab" onclick="filterProj('shortage',this)">🚨 資金不足</div>
       </div>
       <div id="proj-container"></div>
@@ -406,6 +462,36 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
       <div id="remit-container"></div>
     </section>
 
+    <!-- ─── REMINDER ─── -->
+    <section class="section" id="section-reminder">
+      <div class="rm-wrap">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card"><div class="card-header"><div class="card-title">🔔 配信設定</div><span class="badge b-gray" id="rm-stat">未読込</span></div><div class="card-body">
+            <div class="rm-row"><div><div class="rm-lbl">リマインダーを配信する</div><div class="rm-desc">オフにすると自動配信を止めます</div></div><label class="switch"><input type="checkbox" id="rm-enabled" onchange="rmChanged()"><span></span></label></div>
+            <div class="rm-row"><div><div class="rm-lbl">上旬（第1月曜日の朝）</div><div class="rm-desc">1〜7日の月曜日。祝日の場合は翌火曜日</div></div><label class="switch"><input type="checkbox" id="rm-early" onchange="rmChanged()"><span></span></label></div>
+            <div class="rm-row"><div><div class="rm-lbl">中旬（11日以降最初の月曜日の朝）</div><div class="rm-desc">11〜17日の月曜日。祝日の場合は翌火曜日</div></div><label class="switch"><input type="checkbox" id="rm-mid" onchange="rmChanged()"><span></span></label></div>
+            <div class="rm-row"><div><div class="rm-lbl">配信時刻</div><div class="rm-desc">朝 8:00ごろ（日本時間）に自動送信されます</div></div><div class="rm-next" id="rm-next"></div></div>
+            <div class="fg" style="margin-top:12px"><label class="flbl">ダッシュボードURL（メール末尾に記載）</label><input class="finput" id="rm-url" oninput="rmChanged()"></div>
+          </div></div>
+
+          <div class="card"><div class="card-header"><div class="card-title">👥 送信先</div><button class="btn btn-ghost btn-sm" onclick="rmAddRcp()">＋ 追加</button></div><div class="card-body">
+            <table class="rcp-table"><tbody id="rm-rcp"></tbody></table>
+            <div class="rm-desc" style="margin-top:8px">宛名は「〇〇さん」としてメール冒頭に入ります。メールは一人ずつ個別に送られます。</div>
+          </div></div>
+
+          <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+            <button class="btn btn-ghost" onclick="rmTestSend()">✉️ テスト送信（自分宛）</button>
+            <button class="btn btn-primary" id="rm-save-btn" onclick="rmSave()">設定を保存</button>
+          </div>
+        </div>
+
+        <div class="card"><div class="card-header"><div class="card-title">👀 メールのプレビュー</div><select class="fselect" id="rm-prev-who" style="width:auto;padding:3px 8px" onchange="rmPreview()"></select></div><div class="card-body">
+          <div class="mail-prev" id="rm-preview"></div>
+          <div class="rm-desc" style="margin-top:8px">※ 実際のメールは配信日時点のデータ（GitHub上の ngo_data.json）から作られます。</div>
+        </div></div>
+      </div>
+    </section>
+
     <!-- ─── SCHEMA ─── -->
     <section class="section" id="section-schema">
       <div style="max-width:820px">
@@ -417,7 +503,7 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
             <span style="background:var(--surface);border:1px solid var(--accent);border-radius:5px;padding:5px 12px;color:var(--accent)">プロジェクト台帳</span>
             <span style="color:var(--accent);margin:0 10px">◀── 1:N ──</span>
             <span style="background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:5px 12px;color:var(--text)">送金台帳</span>
-            <div style="font-size:10px;color:var(--text-dim);margin-top:8px">▸ 送金台帳 → 国・年度はプロジェクトからロールアップ取得 ▸ 不足額 = 目標調達額合計 − 確定資金額 ▸ 送金は四半期×国で集計 ▸ 「日本」「緊急救援」の2国は海外送金の対象外。目標調達額に対する確定資金・不足額のみで管理する</div>
+            <div style="font-size:10px;color:var(--text-dim);margin-top:8px">▸ 送金台帳 → 国・年度はプロジェクトからロールアップ取得 ▸ 不足額 = 目標調達額合計 − 確定資金額 ▸ 送金は四半期×国で集計</div>
           </div>
         </div>
         <div style="margin-bottom:20px">
@@ -427,7 +513,7 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
             <tbody>
               <tr><td class="mono" style="color:var(--accent2)">project_id</td><td class="mono" style="color:var(--warn)">UUID</td><td><span class="badge b-blue" style="font-size:9px">PK</span></td><td>主キー（自動）</td></tr>
               <tr><td class="mono" style="color:var(--accent2)">name</td><td class="mono" style="color:var(--warn)">TEXT</td><td><span class="badge b-green" style="font-size:9px" style="background:rgba(56,217,169,.12);color:var(--accent2);border:1px solid rgba(56,217,169,.22)">必須</span></td><td>プロジェクト・管理費名</td></tr>
-              <tr><td class="mono" style="color:var(--accent2)">country</td><td class="mono" style="color:var(--warn)">ENUM</td><td>必須</td><td>ラオス / カンボジア / ベトナム / 日本 / 緊急救援</td></tr>
+              <tr><td class="mono" style="color:var(--accent2)">country</td><td class="mono" style="color:var(--warn)">ENUM</td><td>必須</td><td>ラオス / カンボジア / ベトナム（拡張可）</td></tr>
               <tr><td class="mono" style="color:var(--accent2)">fiscal_year</td><td class="mono" style="color:var(--warn)">INTEGER</td><td>必須</td><td>年度（2025〜2031）</td></tr>
               <tr><td class="mono" style="color:var(--accent2)">target_amount</td><td class="mono" style="color:var(--warn)">BIGINT</td><td>必須</td><td>目標調達額合計（円）</td></tr>
               <tr><td class="mono" style="color:var(--accent2)">confirmed_funds</td><td class="mono" style="color:var(--warn)">BIGINT</td><td>—</td><td>確定資金額（円）</td></tr>
@@ -539,7 +625,7 @@ body{font-family:'BIZ UDPGothic','Noto Sans JP',sans-serif;background:var(--bg);
       <div class="fg"><label class="flbl">プロジェクト・管理費名 *</label><input class="finput" id="pm-name" placeholder="例：ラオス農村保健事業"></div>
       <div class="frow">
         <div class="fg"><label class="flbl">対象国 *</label>
-          <select class="fselect" id="pm-country"><option value="">選択</option><option value="ラオス">ラオス</option><option value="カンボジア">カンボジア</option><option value="ベトナム">ベトナム</option><option value="日本">日本</option><option value="緊急救援">緊急救援</option></select>
+          <select class="fselect" id="pm-country"><option value="">選択</option><option value="ラオス">ラオス</option><option value="カンボジア">カンボジア</option><option value="ベトナム">ベトナム</option></select>
         </div>
         <div class="fg"><label class="flbl">年度 *</label><select class="fselect" id="pm-year"></select></div>
       </div>
@@ -672,10 +758,7 @@ let remittances = [
 // ═══════════════════════════════════════════
 // CONSTANTS & HELPERS
 // ═══════════════════════════════════════════
-const COUNTRIES = ['ラオス','カンボジア','ベトナム']; // 海外送金（±計算）対象の国
-const DOMESTIC_COUNTRIES = ['日本','緊急救援']; // 海外送金の対象外。目標調達額に対する確定資金・不足額のみで管理
-const ALL_COUNTRIES = COUNTRIES.concat(DOMESTIC_COUNTRIES);
-const isDomesticCountry = c => DOMESTIC_COUNTRIES.indexOf(c) !== -1;
+const COUNTRIES = ['ラオス','カンボジア','ベトナム'];
 const QUARTERS  = ['Q1','Q2','Q3','Q4'];
 const Q_LABELS  = {Q1:'Q1（4〜6月）', Q2:'Q2（7〜9月）', Q3:'Q3（10〜12月）', Q4:'Q4（1〜3月）'};
 
@@ -715,81 +798,134 @@ const getProjById = id => projects.find(p => p.id === id);
 const activeProjs = () => projects.filter(p => p.year === activeYear);
 const activeRemits = () => { const ids = activeProjs().map(p=>p.id); return remittances.filter(r=>ids.includes(r.projId)); };
 const activeDonors = () => { const ids = activeProjs().map(p=>p.id); return donors.filter(d=>ids.includes(d.projId)); };
-const cDotColor = c => c==='ラオス'?'var(--laos)':c==='カンボジア'?'var(--cambodia)':c==='ベトナム'?'var(--vietnam)':c==='日本'?'var(--japan)':c==='緊急救援'?'var(--emergency)':'var(--text-muted)';
+const cDotColor = c => c==='ラオス'?'var(--laos)':c==='カンボジア'?'var(--cambodia)':c==='ベトナム'?'var(--vietnam)':'var(--text-muted)';
 const cBadge    = c => {
-  const m = {ラオス:'b-laos', カンボジア:'b-cambodia', ベトナム:'b-vietnam', 日本:'b-japan', 緊急救援:'b-emergency'};
+  const m = {ラオス:'b-laos', カンボジア:'b-cambodia', ベトナム:'b-vietnam'};
   return `<span class="badge ${m[c]||'b-gray'}">${c}</span>`;
 };
 
 // ═══════════════════════════════════════════
 // DASHBOARD
 // ═══════════════════════════════════════════
+// 今日の会計年度・四半期
+function currentFY(d) { d = d || new Date(); return d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; }
+function currentQ(d)  { d = d || new Date(); var m = d.getMonth() + 1; return m>=4&&m<=6?'Q1':m>=7&&m<=9?'Q2':m>=10&&m<=12?'Q3':'Q4'; }
+function escH(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+// ダッシュボード・リマインダー共通の集計（データは変更しない）
+function buildSummary() {
+  var ps = activeProjs();
+  var dons = activeDonors();
+  var tgt  = ps.reduce(function(s,p){ return s+(p.target||0); }, 0);
+  var conf = ps.reduce(function(s,p){ return s+confirmedTotal(p); }, 0);
+  var shPs = ps.filter(function(p){ return shortage(p) > 0; });
+  var sh   = shPs.reduce(function(s,p){ return s+shortage(p); }, 0);
+  var pending = dons.filter(function(d){ return d.result === '申請中'; });
+  var awaitingPay = dons.filter(function(d){ return d.result === '採択' && (d.adopted||0) > 0 && !d.payConfirmDate; });
+  var budgetPs = ps.filter(function(p){ return (p.remitBudget||0) > 0; });
+  var noBudget = ps.filter(function(p){ return !(p.remitBudget > 0); });
+  var budgetIds = budgetPs.map(function(p){ return p.id; });
+  var remitBudgetTotal = budgetPs.reduce(function(s,p){ return s+p.remitBudget; }, 0);
+  var remitActual = remittances.filter(function(r){ return budgetIds.indexOf(r.projId) >= 0; })
+                               .reduce(function(s,r){ return s+(r.actual||0); }, 0);
+  var cq = null, cqOpen = [];
+  if (currentFY() === activeYear) {
+    cq = currentQ();
+    var ids = ps.map(function(p){ return p.id; });
+    cqOpen = remittances.filter(function(r){ return ids.indexOf(r.projId) >= 0 && r.quarter === cq && !(r.actual > 0); });
+  }
+  return { ps:ps, dons:dons, tgt:tgt, conf:conf, rate:(tgt>0?Math.round(conf/tgt*100):0), shPs:shPs, sh:sh,
+           pending:pending, awaitingPay:awaitingPay, noBudget:noBudget, budgetPs:budgetPs,
+           remitBudgetTotal:remitBudgetTotal, remitActual:remitActual,
+           remitRate:(remitBudgetTotal>0?Math.round(remitActual/remitBudgetTotal*100):null),
+           cq:cq, cqOpen:cqOpen };
+}
+
+function namesOf(list, key, max) {
+  max = max || 2;
+  var n = list.slice(0, max).map(function(x){ return x[key]; }).join('、');
+  return list.length > max ? n + ' ほか' : n;
+}
+
 function renderDashboard() {
-  const ps = activeProjs();
-  const tgt  = ps.reduce((s,p) => s+(p.target||0), 0);
-  const conf = ps.reduce((s,p) => s+confirmedTotal(p), 0);
-  const shPs = ps.filter(p => shortage(p) > 0);
-  const sh   = shPs.reduce((s,p) => s+shortage(p), 0);
+  var S = buildSummary();
+  var now = new Date();
+  var h = now.getHours();
+  document.getElementById('dh-greet').textContent = h < 11 ? 'おはようございます' : (h < 18 ? 'こんにちは' : 'おつかれさまです');
+  document.getElementById('dh-date').textContent = now.toLocaleDateString('ja-JP', {year:'numeric',month:'long',day:'numeric',weekday:'short'}) + ' ・ ' + activeYear + '年度を表示中';
+  var st = activeYear + '年度は目標の ' + S.rate + '% を確保しています。';
+  var extra = [];
+  if (S.pending.length) extra.push('結果待ち ' + S.pending.length + '件');
+  if (S.awaitingPay.length) extra.push('入金確認待ち ' + S.awaitingPay.length + '件');
+  st += extra.length ? '（' + extra.join('・') + '）' : '';
+  document.getElementById('dh-status').textContent = st;
 
-  document.getElementById('d-target').textContent    = fmtYenS(tgt);
-  document.getElementById('d-proj-count').textContent= ps.length + '件のプロジェクト';
-  document.getElementById('d-conf').textContent      = fmtYenS(conf);
-  document.getElementById('d-sh').textContent        = sh > 0 ? fmtYenS(sh) : 'なし';
-  document.getElementById('d-sh-sub').textContent    = shPs.length > 0 ? shPs.length+'件で不足' : '全件充足';
-  document.getElementById('proj-notif').textContent  = shPs.length;
-  document.getElementById('d-sh-cnt').textContent    = shPs.length + '件';
+  // KPI
+  document.getElementById('d-target').textContent = fmtYenS(S.tgt);
+  document.getElementById('d-proj-count').textContent = S.ps.length + '件の事業';
+  document.getElementById('d-conf').innerHTML = escH(fmtYenS(S.conf)) + '<small>' + S.rate + '%</small>';
+  document.getElementById('d-conf-sub').textContent = '採択・確定済みの合計';
+  document.getElementById('d-conf-bar').style.width = Math.min(S.rate,100) + '%';
+  document.getElementById('d-sh').textContent = S.sh > 0 ? fmtYenS(S.sh) : '達成 🎉';
+  document.getElementById('d-sh-sub').textContent = S.shPs.length > 0 ? S.shPs.length + '件の事業で調達を継続中' : 'すべての事業で目標を確保';
+  document.getElementById('proj-notif').textContent = S.shPs.length;
+  document.getElementById('proj-notif').style.display = S.shPs.length ? '' : 'none';
+  document.getElementById('d-remit-rate').textContent = S.remitRate === null ? '—' : S.remitRate + '%';
+  document.getElementById('d-remit-sub').textContent = S.remitRate === null
+    ? '送金予算を設定すると表示されます'
+    : fmtYenS(S.remitActual) + ' ／ ' + fmtYenS(S.remitBudgetTotal);
+  document.getElementById('d-remit-bar').style.width = (S.remitRate ? Math.min(S.remitRate,100) : 0) + '%';
 
-  // 平均送金実施率
-  const rates = activeRemits().filter(r=>r.actual>0).map(r=>execRate(r)).filter(Boolean);
-  document.getElementById('d-remit-rate').textContent = rates.length ? Math.round(rates.reduce((a,b)=>a+b)/rates.length)+'%' : '—';
+  // 確認しておきたいこと
+  var todos = [];
+  if (S.pending.length) todos.push({ic:'⏳', c:'t-blue', t:'結果待ちの申請 ' + S.pending.length + '件', m:namesOf(S.pending,'name') , go:"showSection('donors');filterDonor('申請中',document.querySelectorAll('#section-donors .view-tab')[1])"});
+  if (S.awaitingPay.length) todos.push({ic:'💴', c:'t-green', t:'入金確認待ち ' + S.awaitingPay.length + '件', m:namesOf(S.awaitingPay,'name') + '（入金確認日を入力すると完了）', go:"showSection('donors')"});
+  if (S.cqOpen.length) todos.push({ic:'✈️', c:'t-amber', t:'今期（' + Q_LABELS[S.cq] + '）の送金実績 未入力 ' + S.cqOpen.length + '件', m:'送金後に実績額・送金日を入力してください', go:"showSection('remittance')"});
+  if (S.shPs.length) todos.push({ic:'🎯', c:'t-amber', t:'目標に向けて調達中の事業 ' + S.shPs.length + '件', m:'あと合計 ' + fmtYenS(S.sh) + '（' + namesOf(S.shPs,'name') + '）', go:"showSection('projects');filterProj('shortage',document.querySelectorAll('#section-projects .view-tab')[4])"});
+  if (S.noBudget.length) todos.push({ic:'⚙️', c:'t-gray', t:'送金予算が未設定の事業 ' + S.noBudget.length + '件', m:'設定すると送金の進み具合が表示されます', go:"showSection('projects')"});
+  document.getElementById('d-todo-cnt').textContent = todos.length + '件';
+  document.getElementById('d-todo').innerHTML = todos.length
+    ? todos.map(function(x){ return '<div class="todo" onclick="' + x.go + '"><div class="todo-ic ' + x.c + '">' + x.ic + '</div><div class="todo-main"><div class="todo-title">' + escH(x.t) + '</div><div class="todo-meta">' + escH(x.m) + '</div></div><div class="todo-go">開く ›</div></div>'; }).join('')
+    : '<div class="dh-empty">いま確認が必要なことはありません 🌿</div>';
 
-  // 資金不足リスト
-  const sl = document.getElementById('d-sh-list');
-  sl.innerHTML = shPs.length
-    ? shPs.map(p=>`<div class="alert-item"><div><div class="alert-name">${p.name}</div><div class="alert-meta">${cBadge(p.country)} ${p.year}年度</div></div><div class="alert-amount">▲ ${fmtYen(shortage(p))}</div></div>`).join('')
-    : '<div class="empty-state">不足なし ✅</div>';
-
-  // ドナーサマリ
-  const dons = activeDonors();
-  const byR = {採択:0, 申請中:0, 不採択:0};
-  dons.forEach(d => { if(byR[d.result]!==undefined) byR[d.result]++; });
-  document.getElementById('d-donor-sum').innerHTML = `<div style="display:flex;flex-direction:column;gap:8px">
-    ${[['採択','var(--accent2)'],['申請中','var(--accent)'],['不採択','var(--danger)']].map(([l,c])=>`
-    <div style="display:flex;align-items:center;justify-content:space-between">
-      <div style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:${c};display:inline-block"></span><span style="font-size:12px;color:var(--text-muted)">${l}</span></div>
-      <span style="font-family:'DM Mono',monospace;color:${c};font-size:14px;font-weight:700">${byR[l]}件</span>
-    </div>`).join('')}
-  </div>`;
-
-  // 国別充足率バー（プロジェクト国＋日本・緊急救援。いずれも目標調達額に対する確定資金の割合）
-  document.getElementById('d-country-bars').innerHTML = ALL_COUNTRIES.map(c => {
-    const cp   = ps.filter(p=>p.country===c);
-    if (!cp.length) return '';
-    const t    = cp.reduce((s,p)=>s+(p.target||0),0);
-    const cf2  = cp.reduce((s,p)=>s+confirmedTotal(p),0);
-    const pct  = t>0 ? Math.min(Math.round(cf2/t*100),100) : 0;
-    const col  = pct>=80?'var(--accent2)':pct>=50?'var(--accent)':'var(--warn)';
-    return `<div class="cbar">
-      <div class="cbar-hd"><span style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:500"><span style="width:7px;height:7px;border-radius:50%;background:${cDotColor(c)};display:inline-block"></span>${c}</span><span style="font-family:'DM Mono',monospace;font-size:12px;color:${col}">${pct}%</span></div>
-      <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${col}"></div></div>
-    </div>`;
+  // ドナー状況チップ
+  var byR = {採択:0, 申請中:0, 不採択:0};
+  S.dons.forEach(function(d){ if (byR[d.result] !== undefined) byR[d.result]++; });
+  document.getElementById('d-donor-sum').innerHTML = [['採択','var(--accent2)'],['申請中','var(--accent)'],['不採択','var(--text-dim)']].map(function(x){
+    return '<div class="chip"><div class="chip-n" style="color:' + x[1] + '">' + byR[x[0]] + '</div><div class="chip-l">' + x[0] + '</div></div>';
   }).join('');
 
-  // 四半期送金バー
-  const ar = activeRemits();
-  // 四半期別累計実施率（全プロジェクトactual合計 / 全プロジェクトremitBudget合計）
-  const totalBudget = activeProjs().reduce((s,p)=>s+(p.remitBudget||0),0);
-  document.getElementById('d-remit-bars').innerHTML = QUARTERS.map(q => {
-    const qr  = ar.filter(r=>r.quarter===q);
-    if (!qr.length) return '';
-    const act = qr.reduce((s,r)=>s+(r.actual||0),0);
-    const pct = (totalBudget>0&&act>0) ? Math.min(Math.round(act/totalBudget*100),100) : 0;
-    const col = pct>=25?'var(--accent2)':pct>=10?'var(--accent)':pct>0?'var(--warn)':'var(--text-dim)';
-    return `<div class="cbar">
-      <div class="cbar-hd"><span style="font-family:'DM Mono',monospace;font-size:11px">${Q_LABELS[q]}</span><span style="font-family:'DM Mono',monospace;font-size:12px;color:${col}">${pct>0?pct+'%（予算比）':'未実施'}</span></div>
-      <div class="prog-track"><div class="prog-fill" style="width:${Math.min(pct*4,100)}%;background:${col}"></div></div>
-    </div>`;
-  }).join('') || '<div class="empty-state">送金データなし</div>';
+  // これからの予定
+  var up = S.pending.concat(S.awaitingPay).slice().sort(function(a,b){ return String(a.payment||'9999').localeCompare(String(b.payment||'9999')); }).slice(0,5);
+  document.getElementById('d-upcoming').innerHTML = up.length
+    ? up.map(function(d){
+        var p = getProjById(d.projId);
+        var tag = d.result === '申請中' ? '<span class="badge b-blue">結果待ち</span>' : '<span class="badge b-green">入金待ち</span>';
+        var when = d.result === '申請中' ? (d.decisionTiming || '決定時期 未定') : ('入金予定 ' + (d.payment || '未定'));
+        return '<div class="prow-hd" style="padding:6px 0;border-bottom:1px solid #EDF3F9"><span class="prow-name">' + tag + escH(d.name) + '</span><span class="prow-val">' + escH(when) + '</span></div>'
+          + '<div style="font-size:10px;color:var(--text-dim);margin:-2px 0 4px">' + escH(p ? p.name : '') + '</div>';
+      }).join('')
+    : '<div class="dh-empty">予定されている結果通知・入金はありません</div>';
+
+  // 国別充足
+  document.getElementById('d-country-bars').innerHTML = COUNTRIES.map(function(c){
+    var cp = S.ps.filter(function(p){ return p.country === c; });
+    if (!cp.length) return '';
+    var t = cp.reduce(function(s,p){ return s+(p.target||0); }, 0);
+    var cf = cp.reduce(function(s,p){ return s+confirmedTotal(p); }, 0);
+    var pct = t > 0 ? Math.round(cf/t*100) : 0;
+    return '<div><div class="prow-hd"><span class="prow-name"><span class="dot" style="background:' + cDotColor(c) + '"></span>' + c + '<span style="font-weight:400;color:var(--text-dim);font-size:11px">' + cp.length + '事業</span></span><span class="prow-val">' + fmtYenS(cf) + ' ／ ' + fmtYenS(t) + '　<b style="color:var(--text)">' + pct + '%</b></span></div>'
+      + '<div class="prog-track"><div class="prog-fill" style="width:' + Math.min(pct,100) + '%;background:' + cDotColor(c) + '"></div></div></div>';
+  }).join('') || '<div class="dh-empty">この年度の事業はまだありません</div>';
+
+  // 事業別送金進捗
+  document.getElementById('d-remit-note').textContent = S.noBudget.length ? '予算未設定 ' + S.noBudget.length + '件' : '送金予算比';
+  document.getElementById('d-remit-bars').innerHTML = S.budgetPs.map(function(p){
+    var act = remittances.filter(function(r){ return r.projId === p.id; }).reduce(function(s,r){ return s+(r.actual||0); }, 0);
+    var pct = Math.round(act / p.remitBudget * 100);
+    return '<div><div class="prow-hd"><span class="prow-name"><span class="dot" style="background:' + cDotColor(p.country) + '"></span>' + escH(p.name) + '</span><span class="prow-val">' + fmtYenS(act) + ' ／ ' + fmtYenS(p.remitBudget) + '　<b style="color:var(--text)">' + pct + '%</b></span></div>'
+      + '<div class="prog-track"><div class="prog-fill" style="width:' + Math.min(pct,100) + '%;background:var(--accent2)"></div></div></div>';
+  }).join('') || '<div class="dh-empty">送金予算が設定された事業はまだありません。<br>プロジェクト管理の編集画面から「送金予算」を設定できます。</div>';
 }
 
 // ═══════════════════════════════════════════
@@ -810,7 +946,7 @@ function renderProjects(f) {
     return;
   }
 
-  con.innerHTML = addBtn + ALL_COUNTRIES.map(country => {
+  con.innerHTML = addBtn + COUNTRIES.map(country => {
     const rows = data.filter(p => p.country === country);
     if (!rows.length) return '';
     const tTarget = rows.reduce((s,p)=>s+(p.target||0), 0);
@@ -837,7 +973,7 @@ function renderProjects(f) {
           ${rows.map(p => {
             const sh = shortage(p);
             return `<tr>
-              <td><b>${p.name}</b>${fmtWho(p)}</td>
+              <td><b>${p.name}</b></td>
               <td class="mono">${p.year}年度</td>
               <td class="mono" style="white-space:nowrap">${fmtYen(p.target)}</td>
               <td class="mono" style="white-space:nowrap">
@@ -884,7 +1020,7 @@ function renderDonors(f) {
     const ar   = adoptRate(d);
     const rb   = d.result==='採択'?'b-green':d.result==='不採択'?'b-red':'b-blue';
     return `<tr>
-      <td><b>${d.name}</b>${fmtWho(d)}</td>
+      <td><b>${d.name}</b></td>
       <td style="font-size:11px;max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${proj?proj.name:'—'}</td>
       <td><span class="prio-${d.priority.toLowerCase()}">${d.priority}</span></td>
       <td style="font-size:10px;color:var(--text-muted);white-space:nowrap">${d.recruitPeriod||'—'}</td>
@@ -961,7 +1097,7 @@ function renderRemittances() {
               var cum = cumExecRate(r.projId);
               var cumCol = cum!=null?(cum>=90?'var(--accent2)':cum>=70?'var(--accent2)':'var(--warn)'):'var(--text-dim)';
               return `<tr>
-                <td><b>${proj ? proj.name : '—'}</b>${fmtWho(r)}</td>
+                <td><b>${proj ? proj.name : '—'}</b></td>
                 <td class="mono" style="font-size:11px;white-space:nowrap;color:var(--accent)">${proj&&proj.remitBudget>0?fmtYen(proj.remitBudget):'<span style="color:var(--warn);font-size:10px">要設定</span>'}</td>
                 <td class="mono" style="font-size:11px;white-space:nowrap">${r.actual>0?fmtYen(r.actual):'<span style="color:var(--text-dim)">未実施</span>'}</td>
                 <td style="font-size:11px;color:var(--text-muted)">${r.date||'—'}</td>
@@ -1086,12 +1222,10 @@ const CM = id => document.getElementById(id).classList.remove('open');
 document.querySelectorAll('.modal-overlay').forEach(m =>
   m.addEventListener('click', e => { if (e.target===m) m.classList.remove('open'); })
 );
-function populateProjSel(selId, overseasOnly) {
+function populateProjSel(selId) {
   const el = document.getElementById(selId); if (!el) return;
-  let list = activeProjs();
-  if (overseasOnly) list = list.filter(p => !isDomesticCountry(p.country));
   el.innerHTML = '<option value="">選択してください</option>' +
-    list.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+    activeProjs().map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
 }
 
 // ── Project CRUD ──
@@ -1127,9 +1261,8 @@ function saveProject() {
   var rbEl = document.getElementById('pm-remit-budget');
   const remitBudget = rbEl ? (parseInt(rbEl.value)||0) : 0;
   if (!name||!country) { alert('名前と国を入力してください'); return; }
-  if (!requireEditor()) return;
-  if (id) { Object.assign(projects.find(x=>x.id===id), stamp({name,country,year,target,confirmed:conf,remitBudget})); }
-  else    { projects.push(stamp({id:'p'+Date.now(), name, country, year, target, confirmed:conf, remitBudget})); }
+  if (id) { Object.assign(projects.find(x=>x.id===id), {name,country,year,target,confirmed:conf,remitBudget}); }
+  else    { projects.push({id:'p'+Date.now(), name, country, year, target, confirmed:conf, remitBudget}); }
   CM('proj-modal'); renderAll();
 }
 function deleteProject(id) {
@@ -1178,7 +1311,6 @@ function saveDonor() {
   const name   = document.getElementById('dm-name').value.trim();
   const projId = document.getElementById('dm-proj').value;
   if (!name||!projId) { alert('ドナー名と対象プロジェクトを選択してください'); return; }
-  if (!requireEditor()) return;
   const data = {
     name, projId,
     priority:       document.getElementById('dm-priority').value,
@@ -1194,8 +1326,8 @@ function saveDonor() {
     payConfirmDate: document.getElementById('dm-pay-confirm').value,
     notes:          document.getElementById('dm-notes').value,
   };
-  if (id) { Object.assign(donors.find(x=>x.id===id), stamp(data)); }
-  else    { donors.push(stamp({id:'d'+Date.now(), ...data})); }
+  if (id) { Object.assign(donors.find(x=>x.id===id), data); }
+  else    { donors.push({id:'d'+Date.now(), ...data}); }
   CM('donor-modal'); renderAll();
 }
 function deleteDonor(id) {
@@ -1209,13 +1341,13 @@ function openRemitAdd() {
   document.getElementById('rm-id').value = '';
   ['rm-planned','rm-actual','rm-date','rm-notes'].forEach(i=>{ const el=document.getElementById(i); if(el) el.value=''; });
   document.getElementById('rm-quarter').value = 'Q1';
-  populateProjSel('rm-proj', true);
+  populateProjSel('rm-proj');
   document.getElementById('remit-modal-title').textContent = '✈️ 送金記録追加';
   document.getElementById('remit-modal').classList.add('open');
 }
 function openRemitEdit(id) {
   const r = remittances.find(x=>x.id===id); if (!r) return;
-  populateProjSel('rm-proj', true);
+  populateProjSel('rm-proj');
   document.getElementById('rm-id').value      = r.id;
   document.getElementById('rm-proj').value    = r.projId;
   document.getElementById('rm-quarter').value = r.quarter;
@@ -1230,7 +1362,6 @@ function saveRemit() {
   const id     = document.getElementById('rm-id').value;
   const projId = document.getElementById('rm-proj').value;
   if (!projId) { alert('プロジェクトを選択してください'); return; }
-  if (!requireEditor()) return;
   const data = {
     projId,
     quarter: document.getElementById('rm-quarter').value,
@@ -1239,8 +1370,8 @@ function saveRemit() {
     date:    document.getElementById('rm-date').value,
     notes:   document.getElementById('rm-notes').value,
   };
-  if (id) { Object.assign(remittances.find(x=>x.id===id), stamp(data)); }
-  else    { remittances.push(stamp({id:'r'+Date.now(), ...data})); }
+  if (id) { Object.assign(remittances.find(x=>x.id===id), data); }
+  else    { remittances.push({id:'r'+Date.now(), ...data}); }
   CM('remit-modal'); renderAll();
 }
 function deleteRemit(id) {
@@ -1253,10 +1384,10 @@ function deleteRemit(id) {
 // ═══════════════════════════════════════════
 const SEC_META = {
   dashboard:  {icon:'📊', title:'ダッシュボード'},
-  alerts:     {icon:'🚨', title:'資金アラート：今やるべきこと'},
   projects:   {icon:'🗂', title:'プロジェクト・管理費管理'},
   donors:     {icon:'💰', title:'助成金・ドナー管理'},
   remittance: {icon:'✈️', title:'海外送金管理（四半期別）'},
+  reminder:   {icon:'🔔', title:'リマインダー設定'},
   schema:     {icon:'📐', title:'DB設計・仕様書'},
 };
 function showSection(id) {
@@ -1269,199 +1400,8 @@ function showSection(id) {
   const m = SEC_META[id]||{};
   document.getElementById('tb-icon').textContent  = m.icon||'';
   document.getElementById('tb-title').textContent = m.title||'';
-}
-
-// ═══════════════════════════════════════════
-// 資金リスク常設パネル（大赤字回避のための常時監視）
-// ═══════════════════════════════════════════
-var RP_STATUS_META = {
-  critical: { label: '🔴 危険：既に資金超過', color: '#f74f6a' },
-  warning:  { label: '🟠 警戒：このままだと資金超過', color: '#f77b4f' },
-  watch:    { label: '🟡 要注意：申請結果待ち', color: '#f7c94f' },
-  safe:     { label: '🟢 安全：確定資金の範囲内', color: '#38d9a9' }
-};
-
-function rpFmt(n) { return (n < 0 ? '▲' : '') + Math.abs(n).toLocaleString() + '円'; }
-
-function rpEvaluateProject(p) {
-  var pDonors = donors.filter(function (d) { return d.projId === p.id; });
-  var pendingList = pDonors.filter(function (d) { return d.result === '申請中'; });
-  var pendingSum = pendingList.reduce(function (s, d) { return s + (d.applied || 0); }, 0);
-  var confTotal = confirmedTotal(p);
-
-  // ── 日本／緊急救援：海外送金の±計算は行わず、目標調達額に対する
-  //    確定資金・不足額のみで判定する ──
-  if (isDomesticCountry(p.country)) {
-    var gap = (p.target || 0) - confTotal;
-    var status, headline, action;
-    if (gap > 0 && pendingList.length === 0) {
-      status = 'warning';
-      headline = '目標まで' + gap.toLocaleString() + '円不足（申請中の助成金なし）';
-      action = '新規の資金調達（助成金申請 or 寄付募集）に着手してください。';
-    } else if (gap > 0) {
-      status = 'watch';
-      headline = '目標まで' + gap.toLocaleString() + '円不足（申請中案件の結果待ち）';
-      action = '申請中の' + pendingList.length + '件（計' + pendingSum.toLocaleString() +
-                '円）の結果を確認し、不採択の場合は代替の資金源を検討してください。';
-    } else {
-      status = 'safe';
-      headline = '目標調達額に対し資金は確保されています';
-      action = '';
-    }
-    return {
-      project: p, status: status, headline: headline, action: action,
-      confirmedTotal: confTotal, actualSoFar: null, remainingPlanned: null,
-      overCommitted: 0, futureGap: Math.max(0, gap),
-      pendingSum: pendingSum, pendingCount: pendingList.length, isDomestic: true
-    };
-  }
-
-  // ── プロジェクト国（ラオス・カンボジア・ベトナム）：送金実績との±で判定 ──
-  var pRemits = remittances.filter(function (r) { return r.projId === p.id; });
-  var actualSoFar = pRemits.reduce(function (s, r) { return s + (r.actual || 0); }, 0);
-  var plannedTotal = pRemits.reduce(function (s, r) { return s + (r.planned || 0); }, 0);
-  var remainingPlanned = Math.max(0, plannedTotal - actualSoFar);
-
-  var overCommitted = actualSoFar - confTotal;
-  var availableRemaining = confTotal - actualSoFar;
-  var futureGap = remainingPlanned - availableRemaining;
-
-  var status, headline, action;
-  if (overCommitted > 0) {
-    status = 'critical';
-    headline = '確定資金を' + overCommitted.toLocaleString() + '円超えて既に送金済み';
-    if (pendingList.length > 0) {
-      action = '追加資金の確保を急ぐか、残りの送金を一時停止してください。申請中の' + pendingList.length +
-               '件（計' + pendingSum.toLocaleString() + '円）の結果を先方に確認・催促してください。';
-    } else {
-      action = '確定資金の登録が無いまま送金されています。財源（ベース確定額 or 採択ドナー）の紐付け登録を確認してください。';
-    }
-  } else if (futureGap > 0) {
-    status = 'warning';
-    headline = '残り送金計画のうち' + futureGap.toLocaleString() + '円分の資金裏付けが未確定';
-    action = '残り' + futureGap.toLocaleString() + '円について、新規資金の確保か送金額の削減を今のうちに判断してください。';
-  } else if (pendingSum > 0 && confTotal < (p.target || 0)) {
-    status = 'watch';
-    headline = '目標まで' + ((p.target || 0) - confTotal).toLocaleString() + '円不足（申請中案件の結果待ち）';
-    action = '申請中の' + pendingList.length + '件（計' + pendingSum.toLocaleString() +
-              '円）の結果を確認し、不採択の場合は代替の資金源を検討してください。';
-  } else {
-    status = 'safe';
-    headline = '確定資金の範囲内で計画が収まっています';
-    action = '';
-  }
-
-  return {
-    project: p, status: status, headline: headline, action: action,
-    confirmedTotal: confTotal, actualSoFar: actualSoFar,
-    remainingPlanned: remainingPlanned, overCommitted: overCommitted,
-    futureGap: futureGap, pendingSum: pendingSum, pendingCount: pendingList.length
-  };
-}
-
-function rpEvaluateAll(year) {
-  var order = { critical: 0, warning: 1, watch: 2, safe: 3 };
-  var list = projects.filter(function (p) { return p.year === year; }).map(rpEvaluateProject);
-  list.sort(function (a, b) { return order[a.status] - order[b.status]; });
-
-  var totals = list.reduce(function (acc, item) {
-    acc.confirmedTotal += item.confirmedTotal;
-    acc.actualSoFar += item.actualSoFar;
-    acc.remainingPlanned += item.remainingPlanned;
-    return acc;
-  }, { confirmedTotal: 0, actualSoFar: 0, remainingPlanned: 0 });
-
-  var overallOverCommitted = totals.actualSoFar - totals.confirmedTotal;
-  var overallAvailable = totals.confirmedTotal - totals.actualSoFar;
-  var overallFutureGap = totals.remainingPlanned - overallAvailable;
-
-  var overallStatus = 'safe';
-  if (overallOverCommitted > 0) overallStatus = 'critical';
-  else if (overallFutureGap > 0) overallStatus = 'warning';
-  else if (list.some(function (i) { return i.status === 'watch'; })) overallStatus = 'watch';
-
-  return { year: year, projects: list, totals: totals, overallStatus: overallStatus, overallOverCommitted: overallOverCommitted, overallFutureGap: overallFutureGap };
-}
-
-function renderRiskBanner() {
-  var banner = document.getElementById('risk-banner');
-  if (!banner) return;
-  var data = rpEvaluateAll(activeYear);
-  var meta = RP_STATUS_META[data.overallStatus];
-  var flaggedCount = data.projects.filter(function (i) { return i.status !== 'safe'; }).length;
-
-  banner.style.background = meta.color + '20';
-  banner.style.color = meta.color;
-  banner.style.borderLeft = '4px solid ' + meta.color;
-
-  var html = '<span class="rb-badge">' + meta.label + '</span>';
-  html += '<span class="rb-summary">' + data.year + '年度｜確定資金合計 ' + data.totals.confirmedTotal.toLocaleString() +
-          '円／送金実績 ' + data.totals.actualSoFar.toLocaleString() + '円';
-  if (data.overallOverCommitted > 0) {
-    html += '　→ 既に確定資金超過 ' + rpFmt(data.overallOverCommitted);
-  } else if (data.overallFutureGap > 0) {
-    html += '　→ このまま送金すると ' + rpFmt(data.overallFutureGap) + ' 分の資金不足見込み';
-  }
-  if (flaggedCount > 0) html += '（対応が必要なプロジェクト ' + flaggedCount + '件）';
-  html += '</span>';
-  html += '<span class="rb-link">詳しく見る ›</span>';
-
-  banner.innerHTML = html;
-
-  var notif = document.getElementById('alert-notif');
-  if (notif) notif.textContent = flaggedCount;
-}
-
-function renderAlertsPage() {
-  var container = document.getElementById('alerts-container');
-  if (!container) return;
-  var data = rpEvaluateAll(activeYear);
-
-  var html = '<div class="rp-summary-card">';
-  html += '<div class="rp-sc-item">確定資金合計<b>' + data.totals.confirmedTotal.toLocaleString() + '円</b></div>';
-  html += '<div class="rp-sc-item">送金実績<b>' + data.totals.actualSoFar.toLocaleString() + '円</b></div>';
-  html += '<div class="rp-sc-item">残り送金計画<b>' + data.totals.remainingPlanned.toLocaleString() + '円</b></div>';
-  if (data.overallOverCommitted > 0) {
-    html += '<div class="rp-sc-item">確定資金超過額<b style="color:' + RP_STATUS_META.critical.color + '">' + data.overallOverCommitted.toLocaleString() + '円</b></div>';
-  } else if (data.overallFutureGap > 0) {
-    html += '<div class="rp-sc-item">見込み資金不足額<b style="color:' + RP_STATUS_META.warning.color + '">' + data.overallFutureGap.toLocaleString() + '円</b></div>';
-  }
-  html += '</div>';
-
-  var flagged = data.projects.filter(function (i) { return i.status !== 'safe'; });
-  var safeCount = data.projects.length - flagged.length;
-
-  if (flagged.length === 0) {
-    html += '<div class="rp-detail">現時点で対応が必要なプロジェクトはありません。</div>';
-  } else {
-    flagged.forEach(function (item) {
-      var m = RP_STATUS_META[item.status];
-      html += '<div class="rp-row" style="border-left-color:' + m.color + '">';
-      html += '<div style="flex:1">';
-      html += '<div class="rp-title">' + item.project.name + '　' + m.label + '</div>';
-      html += '<div class="rp-detail">' + item.headline;
-      html += '｜確定資金 ' + item.confirmedTotal.toLocaleString() + '円';
-      if (item.isDomestic) {
-        html += '／目標調達額 ' + (item.project.target||0).toLocaleString() + '円';
-      } else {
-        html += '／送金実績 ' + item.actualSoFar.toLocaleString() + '円';
-        html += '／残り送金計画 ' + item.remainingPlanned.toLocaleString() + '円';
-      }
-      if (item.pendingCount > 0) {
-        html += '／申請中 ' + item.pendingCount + '件（計 ' + item.pendingSum.toLocaleString() + '円）';
-      }
-      html += '</div>';
-      if (item.action) {
-        html += '<div class="rp-action" style="color:' + m.color + '">👉 対応：' + item.action + '</div>';
-      }
-      html += '</div></div>';
-    });
-    if (safeCount > 0) {
-      html += '<div class="rp-detail" style="margin-top:10px">他 ' + safeCount + '件のプロジェクトは確定資金の範囲内です。</div>';
-    }
-  }
-
-  container.innerHTML = html;
+  if (id === 'reminder') rmOpen();
+  window.scrollTo(0, 0);
 }
 
 // ═══════════════════════════════════════════
@@ -1472,8 +1412,6 @@ function renderAll() {
   renderProjects();
   renderDonors(donorFilter);
   renderRemittances();
-  renderRiskBanner();
-  renderAlertsPage();
 }
 
 // ═══════════════════════════════════════════
@@ -1571,16 +1509,6 @@ function runVerification() {
     ? pass('全' + ap.length + '件が' + activeYear + '年度に正しくフィルタ済み')
     : fail('年度フィルタに不整合あり');
 
-  console.log('[⑧ 資金リスク常設パネル]');
-  (typeof rpEvaluateAll === 'function' && typeof renderRiskBanner === 'function' && typeof renderAlertsPage === 'function')
-    ? pass('資金リスクパネル 関数定義OK')
-    : fail('資金リスクパネル 未定義');
-
-  console.log('[⑨ 国マスタ（日本・緊急救援の追加）]');
-  (ALL_COUNTRIES.indexOf('日本') !== -1 && ALL_COUNTRIES.indexOf('緊急救援') !== -1 && COUNTRIES.indexOf('日本') === -1)
-    ? pass('日本・緊急救援 がALL_COUNTRIESに登録済み／海外送金対象COUNTRIESには含まれない')
-    : fail('国マスタの設定に不整合あり');
-
   console.log('─────────────────────────────────');
   console.log('検証完了: OK ' + ok + '件  NG ' + ng + '件');
   if (ng === 0) console.log('全検証パス！データ整合性に問題なし');
@@ -1599,32 +1527,6 @@ var GH = {
   sha:   null,
   pat:   null,
 };
-
-// ── 編集者（この端末を使う人）※GitHubアカウントとは無関係。端末ごとにブラウザへ保存 ──
-var EDITOR = { name: localStorage.getItem('editor_name') || '' };
-function setEditor(name) {
-  EDITOR.name = name || '';
-  localStorage.setItem('editor_name', EDITOR.name);
-  var sel = document.getElementById('editor-select');
-  if (sel) sel.value = EDITOR.name;
-}
-function requireEditor() {
-  if (EDITOR.name) return true;
-  showToast('❌ 保存前に、右上の「編集者を選択」で名前を選んでください', 'err');
-  var sel = document.getElementById('editor-select');
-  if (sel) sel.focus();
-  return false;
-}
-function stamp(obj) {
-  obj.updatedBy = EDITOR.name || '(未設定)';
-  obj.updatedAt = new Date().toISOString();
-  return obj;
-}
-function fmtWho(obj) {
-  if (!obj || !obj.updatedBy) return '';
-  var d = obj.updatedAt ? new Date(obj.updatedAt).toLocaleString('ja-JP', {month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
-  return '<div style="font-size:9px;color:var(--text-dim);margin-top:2px">最終更新: ' + obj.updatedBy + (d ? ' ' + d : '') + '</div>';
-}
 
 function ghPat() {
   if (!GH.pat) GH.pat = localStorage.getItem('gh_pat') || '';
@@ -1711,7 +1613,7 @@ function ghLoad() {
     }
     renderYearSW(); updateYearSelects(); renderAll();
     var ts = data.savedAt ? new Date(data.savedAt).toLocaleString('ja-JP') : '';
-    ghSetStat('✅ ' + ts + (data.savedBy ? '（' + data.savedBy + '）' : ''), 'var(--accent2)');
+    ghSetStat('✅ ' + ts, 'var(--accent2)');
     showToast('📂 データを読み込みました（プロジェクト:' + data.projects.length + '件）', 'ok');
   })
   .catch(function(e) {
@@ -1723,14 +1625,11 @@ function ghLoad() {
 // ── 保存 ──
 function ghSave() {
   if (!ghPat()) { ghOpenConfig(); return; }
-  if (!requireEditor()) return;
   var btn = document.getElementById('gh-save-btn');
   if (btn) btn.disabled = true;
   ghSetStat('⏳ 保存中...', 'var(--text-muted)');
 
-  var payload = { version:'2.0', savedAt:new Date().toISOString(), savedBy:EDITOR.name, appVersion:'NGO Ops v3.0',
-    fiscalYears:fiscalYears, projects:projects, donors:donors, remittances:remittances };
-  var json  = JSON.stringify(payload, null, 2);
+  var json  = JSON.stringify(buildPayload(), null, 2);
   var bytes = new TextEncoder().encode(json);
   var bin   = String.fromCharCode.apply(null, bytes);
   var b64   = btoa(bin);
@@ -1745,7 +1644,7 @@ function ghSave() {
       return res.json().then(function(j) {
         if (j.content) GH.sha = j.content.sha;
         var ts = new Date().toLocaleTimeString('ja-JP', {hour:'2-digit',minute:'2-digit'});
-        ghSetStat('✅ ' + ts + ' 保存済（' + EDITOR.name + '）', 'var(--accent2)');
+        ghSetStat('✅ ' + ts + ' 保存済', 'var(--accent2)');
         showToast('☁️ GitHubに保存しました', 'ok');
       });
     } else {
@@ -1763,6 +1662,227 @@ function ghSave() {
   });
 }
 
+// ── 保存データ（GitHub保存・ローカル保存で共通） ──
+function buildPayload() {
+  return { version:'2.0', savedAt:new Date().toISOString(), appVersion:'NGO Ops v3.1',
+    fiscalYears:fiscalYears, projects:projects, donors:donors, remittances:remittances };
+}
+
+// ── ローカル保存（ngo_data.json をダウンロード） ──
+function downloadLocal() {
+  try {
+    var json = JSON.stringify(buildPayload(), null, 2);
+    var blob = new Blob([json], { type:'application/json;charset=utf-8' });
+    var url  = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'ngo_data.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    showToast('💾 ngo_data.json をダウンロードしました（GitHub上のデータは変わりません）', 'ok');
+  } catch (e) {
+    showToast('❌ ダウンロードに失敗しました: ' + e.message, 'err');
+  }
+}
+
+// ═══════════════════════════════════════════
+// REMINDER  （reminder_config.json を同じリポジトリに保存）
+// ═══════════════════════════════════════════
+var RM = { file:'reminder_config.json', sha:null, loaded:false, cfg:null };
+var RM_DEFAULT = {
+  enabled: true,
+  slots: { early: true, mid: true },
+  dashboardUrl: 'https://efajapan.github.io/ngo-app-ui/',
+  recipients: [
+    { name:'関',   email:'' },
+    { name:'ミン', email:'' },
+    { name:'鎌倉', email:'' }
+  ]
+};
+function rmApiUrl(path) { return 'https://api.github.com/repos/' + GH.owner + '/' + GH.repo + '/contents/' + path; }
+function rmClone(o) { return JSON.parse(JSON.stringify(o)); }
+
+function rmOpen() {
+  if (!RM.cfg) RM.cfg = rmClone(RM_DEFAULT);
+  rmFill();
+  if (!RM.loaded) rmLoad();
+}
+
+function rmLoad() {
+  if (!ghPat()) { document.getElementById('rm-stat').textContent = '⚙でトークン設定が必要'; return; }
+  document.getElementById('rm-stat').textContent = '読込中…';
+  fetch(rmApiUrl(RM.file) + '?ref=' + GH.branch, { headers: ghHeaders() })
+  .then(function(res){
+    if (res.status === 404) { RM.loaded = true; document.getElementById('rm-stat').textContent = '未保存（初期値）'; return null; }
+    if (!res.ok) { document.getElementById('rm-stat').textContent = '読込失敗'; return null; }
+    return res.json();
+  })
+  .then(function(file){
+    if (!file) { rmFill(); return; }
+    RM.sha = file.sha;
+    var bin = atob(file.content.replace(/\n/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var c = JSON.parse(new TextDecoder('utf-8').decode(bytes));
+    RM.cfg = Object.assign(rmClone(RM_DEFAULT), c);
+    RM.cfg.slots = Object.assign({ early:true, mid:true }, c.slots || {});
+    if (!Array.isArray(RM.cfg.recipients)) RM.cfg.recipients = rmClone(RM_DEFAULT.recipients);
+    RM.loaded = true;
+    document.getElementById('rm-stat').textContent = '保存済みの設定';
+    rmFill();
+  })
+  .catch(function(e){ document.getElementById('rm-stat').textContent = '接続エラー'; });
+}
+
+function rmFill() {
+  var c = RM.cfg;
+  document.getElementById('rm-enabled').checked = !!c.enabled;
+  document.getElementById('rm-early').checked = !!c.slots.early;
+  document.getElementById('rm-mid').checked = !!c.slots.mid;
+  document.getElementById('rm-url').value = c.dashboardUrl || '';
+  document.getElementById('rm-rcp').innerHTML = c.recipients.map(function(r, i){
+    return '<tr><td style="width:28%"><input class="finput" placeholder="宛名（例：関）" value="' + escH(r.name) + '" oninput="rmRcpEdit(' + i + ',\'name\',this.value)"></td>'
+      + '<td><input class="finput" type="email" placeholder="name@example.org" value="' + escH(r.email) + '" oninput="rmRcpEdit(' + i + ',\'email\',this.value)"></td>'
+      + '<td style="width:36px"><button class="btn-del" title="削除" onclick="rmDelRcp(' + i + ')">✕</button></td></tr>';
+  }).join('') || '<tr><td class="rm-desc">送信先がありません</td></tr>';
+  var sel = document.getElementById('rm-prev-who');
+  sel.innerHTML = c.recipients.map(function(r, i){ return '<option value="' + i + '">' + escH(r.name || '（宛名なし）') + 'さん宛</option>'; }).join('');
+  rmUpdateNext();
+  rmPreview();
+}
+function rmChanged() {
+  var c = RM.cfg;
+  c.enabled = document.getElementById('rm-enabled').checked;
+  c.slots.early = document.getElementById('rm-early').checked;
+  c.slots.mid = document.getElementById('rm-mid').checked;
+  c.dashboardUrl = document.getElementById('rm-url').value.trim();
+  rmUpdateNext(); rmPreview();
+}
+function rmRcpEdit(i, k, v) { RM.cfg.recipients[i][k] = v.trim(); if (k === 'name') { var o = document.getElementById('rm-prev-who').options[i]; if (o) o.text = (v.trim() || '（宛名なし）') + 'さん宛'; } rmPreview(); }
+function rmAddRcp() { RM.cfg.recipients.push({ name:'', email:'' }); rmFill(); }
+function rmDelRcp(i) {
+  var r = RM.cfg.recipients[i];
+  if (!confirm((r.name || 'この送信先') + ' を送信先から外しますか？')) return;
+  RM.cfg.recipients.splice(i, 1); rmFill();
+}
+
+// 次回配信予定日（祝日は送信側で翌火曜に振替）
+function rmNextDates(from) {
+  var out = [], d = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+  for (var i = 0; i < 62 && out.length < 2; i++) {
+    var day = d.getDate();
+    if (d.getDay() === 1) {
+      if (RM.cfg.slots.early && day <= 7) out.push(new Date(d));
+      else if (RM.cfg.slots.mid && day >= 11 && day <= 17) out.push(new Date(d));
+    }
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
+}
+function rmUpdateNext() {
+  var el = document.getElementById('rm-next');
+  if (!RM.cfg.enabled || (!RM.cfg.slots.early && !RM.cfg.slots.mid)) { el.textContent = '停止中'; el.style.color = 'var(--text-dim)'; return; }
+  el.style.color = '';
+  var now = new Date();
+  var start = now.getHours() >= 9 ? new Date(now.getTime() + 86400000) : now;
+  el.textContent = '次回 ' + rmNextDates(start).map(function(x){ return (x.getMonth()+1) + '/' + x.getDate() + '(月)'; }).join('、');
+}
+
+// メール文面（scripts/send_reminder.py と同じ構成）
+function buildReminderMail(name, date) {
+  date = date || new Date();
+  var S = buildSummary();
+  var period = (date.getMonth() + 1) + '月' + (date.getDate() <= 10 ? '上旬' : '中旬');
+  var subject = '【資金調達ダッシュボード】' + period + 'の状況共有';
+  var L = [];
+  L.push((name || '') + 'さん');
+  L.push('');
+  L.push('おはようございます。');
+  L.push(period + 'の資金調達の状況をお送りします。お手すきの際にご覧ください。');
+  L.push('');
+  L.push('■ ' + activeYear + '年度の全体');
+  L.push('・確定資金 ' + fmtYenS(S.conf) + ' ／ 目標 ' + fmtYenS(S.tgt) + '（' + S.rate + '%）');
+  L.push('');
+  L.push('■ 直近の状況と対応');
+  var n = 0;
+  if (S.pending.length)     { L.push('・結果待ちの申請：' + S.pending.length + '件（' + namesOf(S.pending,'name') + '）'); n++; }
+  if (S.awaitingPay.length) { L.push('・入金確認待ち：' + S.awaitingPay.length + '件（' + namesOf(S.awaitingPay,'name') + '）'); n++; }
+  if (S.cqOpen.length)      { L.push('・今期の送金実績：' + S.cqOpen.length + '件が未入力'); n++; }
+  if (S.shPs.length)        { L.push('・目標に向けて調達中の事業：' + S.shPs.length + '件（あと合計 ' + fmtYenS(S.sh) + '）'); n++; }
+  if (S.noBudget.length)    { L.push('・送金予算が未設定の事業：' + S.noBudget.length + '件'); n++; }
+  if (!n) L.push('・いま特に対応が必要なことはありません。');
+  L.push('');
+  L.push('詳細はダッシュボードでご確認ください。');
+  L.push(RM.cfg && RM.cfg.dashboardUrl ? RM.cfg.dashboardUrl : RM_DEFAULT.dashboardUrl);
+  L.push('');
+  L.push('――');
+  L.push('このメールは月2回（上旬・中旬の月曜日の朝）自動でお送りしています。');
+  L.push('EFA JAPAN 資金調達管理（NGO Ops）');
+  return { subject: subject, body: L.join('\n') };
+}
+function rmPreview() {
+  var sel = document.getElementById('rm-prev-who');
+  var i = sel && sel.value !== '' ? parseInt(sel.value, 10) : 0;
+  var r = RM.cfg.recipients[i] || { name:'' };
+  var now = new Date();
+  var nx = rmNextDates(now.getHours() >= 9 ? new Date(now.getTime() + 86400000) : now);
+  var m = buildReminderMail(r.name, nx.length ? nx[0] : now);
+  document.getElementById('rm-preview').innerHTML = '<div class="mail-subj">件名：' + escH(m.subject) + '</div>' + escH(m.body);
+}
+
+function rmValidate() {
+  var bad = RM.cfg.recipients.filter(function(r){ return r.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email); });
+  if (bad.length) { showToast('❌ メールアドレスの形式を確認してください（' + bad.map(function(r){ return r.name; }).join('、') + '）', 'err'); return false; }
+  return true;
+}
+function rmSave() {
+  if (!ghPat()) { ghOpenConfig(); return; }
+  rmChanged();
+  if (!rmValidate()) return;
+  var cfg = rmClone(RM.cfg);
+  cfg.recipients = cfg.recipients.filter(function(r){ return r.name || r.email; });
+  cfg.updatedAt = new Date().toISOString();
+  var bytes = new TextEncoder().encode(JSON.stringify(cfg, null, 2));
+  var bin = ''; for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  var body = { message:'🔔 リマインダー設定更新 ' + new Date().toLocaleString('ja-JP'), content: btoa(bin), branch: GH.branch };
+  if (RM.sha) body.sha = RM.sha;
+  var btn = document.getElementById('rm-save-btn'); btn.disabled = true;
+  fetch(rmApiUrl(RM.file), { method:'PUT', headers: ghHeaders(), body: JSON.stringify(body) })
+  .then(function(res){
+    btn.disabled = false;
+    return res.json().then(function(j){
+      if (res.ok) {
+        if (j.content) RM.sha = j.content.sha;
+        RM.cfg = cfg;
+        document.getElementById('rm-stat').textContent = '保存済みの設定';
+        rmFill();
+        var noMail = cfg.recipients.filter(function(r){ return !r.email; }).length;
+        showToast('✅ リマインダー設定を保存しました' + (noMail ? '（アドレス未入力 ' + noMail + '名は送信されません）' : ''), 'ok');
+      } else {
+        showToast('❌ 保存失敗(' + res.status + '): ' + (j.message || '').slice(0,60), 'err');
+      }
+    });
+  })
+  .catch(function(e){ btn.disabled = false; showToast('❌ ' + e.message, 'err'); });
+}
+
+// テスト送信（GitHub Actions を手動起動）
+function rmTestSend() {
+  if (!ghPat()) { ghOpenConfig(); return; }
+  var first = RM.cfg.recipients.filter(function(r){ return r.email; })[0];
+  var to = prompt('テストメールの送信先アドレス（1件）', first ? first.email : '');
+  if (!to) return;
+  to = to.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) { showToast('❌ アドレスの形式を確認してください', 'err'); return; }
+  fetch('https://api.github.com/repos/' + GH.owner + '/' + GH.repo + '/actions/workflows/reminder.yml/dispatches', {
+    method:'POST', headers: ghHeaders(), body: JSON.stringify({ ref: GH.branch, inputs: { test_to: to } })
+  })
+  .then(function(res){
+    if (res.status === 204) showToast('✉️ テスト送信を開始しました。1〜2分で届きます（保存済みの設定・データで作成）', 'ok');
+    else res.text().then(function(t){ showToast('❌ 起動失敗(' + res.status + ')。reminder.yml の設置を確認してください', 'err'); });
+  })
+  .catch(function(e){ showToast('❌ ' + e.message, 'err'); });
+}
+
 // 後方互換
 function saveData()         { ghSave(); }
 function saveToFile()       { ghSave(); }
@@ -1775,7 +1895,6 @@ function saveToSharePoint() { ghSave(); }
 renderYearSW();
 updateYearSelects();
 renderAll();
-setEditor(EDITOR.name);
 
 document.addEventListener("DOMContentLoaded", function(){ ghLoad(); });
 if (document.readyState !== "loading") { setTimeout(ghLoad, 100); }
