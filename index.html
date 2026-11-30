@@ -325,7 +325,11 @@ body{font-size:13px;line-height:1.6;}
 .ed-hint{font-size:11px;color:var(--text-muted);}
 #section-donors .data-table td{white-space:nowrap;}
 #section-donors .data-table td.d-name{min-width:150px;white-space:normal;}
+.main{min-width:0;}
+#section-donors .data-table td.d-name,#section-donors .data-table th:first-child{position:sticky;left:0;z-index:2;background:#fff;box-shadow:1px 0 0 #E3ECF6;}
 .ed-flash td{animation:edflash 1.2s ease-out;}
+tr.go-hit td{background:#FFF4E0 !important;transition:background .3s;}
+td.go-cell{box-shadow:inset 0 0 0 2px #C07A00 !important;}
 @keyframes edflash{from{background:#FFF4E0;}to{background:transparent;}}
 /* ── 未保存の変更 ── */
 .gh-btn.dirty{background:#C07A00;border-color:#9A6200;animation:dirtypulse 2s ease-in-out infinite;}
@@ -925,12 +929,12 @@ function renderDashboard() {
   var TAG = { over:['期限を過ぎています','b-red'], now:['今月','b-amber'], next:['来月','b-blue'], cont:['継続','b-gray'] };
   var acts = [];
   function projName(d){ var p = getProjById(d.projId); return p ? p.name : ''; }
-  S.resultCheck.forEach(function(d){ acts.push({u:0, tag:'over', ic:'📬', t:d.name + '：結果の確認', m:'結果の時期（' + (d.decisionTiming||'') + '）を過ぎています。結果を確かめて「結果」を入力 ／ ' + projName(d), go:"showSection('donors')"}); });
-  S.payCheck.forEach(function(d){ var y = ymOf(d.payment); acts.push({u:(y < S.nowYm ? 0 : 1), tag:(y < S.nowYm ? 'over' : 'now'), ic:'💴', t:d.name + '：入金の確認（' + fmtYenS(d.adopted) + '）', m:'入金予定 ' + d.payment + '。入金を確かめたら「入金確認日」を入力 ／ ' + projName(d), go:"showSection('donors')"}); });
-  S.adoptedMissing.forEach(function(d){ acts.push({u:1, tag:'now', ic:'✏️', t:d.name + '：採択額の入力', m:'結果が「採択」ですが、採択額が 0 のままです ／ ' + projName(d), go:"showSection('donors')"}); });
+  S.resultCheck.forEach(function(d){ acts.push({u:0, tag:'over', ic:'📬', t:d.name + '：結果の確認', m:'結果の時期（' + (d.decisionTiming||'') + '）を過ぎています。結果を確かめて「結果」を入力 ／ ' + projName(d), go:"goDonor('" + d.id + "','result')"}); });
+  S.payCheck.forEach(function(d){ var y = ymOf(d.payment); acts.push({u:(y < S.nowYm ? 0 : 1), tag:(y < S.nowYm ? 'over' : 'now'), ic:'💴', t:d.name + '：入金の確認（' + fmtYenS(d.adopted) + '）', m:'入金予定 ' + d.payment + '。入金を確かめたら「入金確認日」を入力 ／ ' + projName(d), go:"goDonor('" + d.id + "','payConfirmDate')"}); });
+  S.adoptedMissing.forEach(function(d){ acts.push({u:1, tag:'now', ic:'✏️', t:d.name + '：採択額の入力', m:'結果が「採択」ですが、採択額が 0 のままです ／ ' + projName(d), go:"goDonor('" + d.id + "','adopted')"}); });
   if (S.cqOpen.length) acts.push({u:1, tag:'now', ic:'✈️', t:'今期（' + Q_LABELS[S.cq] + '）の送金実績の入力 ' + S.cqOpen.length + '件', m:namesOf(S.cqOpen.map(function(r){ var p = getProjById(r.projId); return {name: p ? p.name : r.projId}; }),'name',3) + '。送金したら実績額と送金日を入力', go:"showSection('remittance')"});
-  S.resultSoon.forEach(function(d){ var y = ymOf(d.decisionTiming); acts.push({u:2, tag:(y === S.nowYm ? 'now' : 'next'), ic:'⏳', t:d.name + '：結果待ち（' + fmtYenS(d.applied) + '）', m:'結果の時期 ' + d.decisionTiming + ' ／ ' + projName(d), go:"showSection('donors')"}); });
-  S.paySoon.forEach(function(d){ acts.push({u:2, tag:'next', ic:'💴', t:d.name + '：入金予定（' + fmtYenS(d.adopted) + '）', m:'入金予定 ' + d.payment + ' ／ ' + projName(d), go:"showSection('donors')"}); });
+  S.resultSoon.forEach(function(d){ var y = ymOf(d.decisionTiming); acts.push({u:2, tag:(y === S.nowYm ? 'now' : 'next'), ic:'⏳', t:d.name + '：結果待ち（' + fmtYenS(d.applied) + '）', m:'結果の時期 ' + d.decisionTiming + ' ／ ' + projName(d), go:"goDonor('" + d.id + "','result')"}); });
+  S.paySoon.forEach(function(d){ acts.push({u:2, tag:'next', ic:'💴', t:d.name + '：入金予定（' + fmtYenS(d.adopted) + '）', m:'入金予定 ' + d.payment + ' ／ ' + projName(d), go:"goDonor('" + d.id + "','payConfirmDate')"}); });
   S.shPs.forEach(function(p){ acts.push({u:3, tag:'cont', ic:'🎯', t:p.name + '：目標まであと ' + fmtYenS(shortage(p)), m:'目標 ' + fmtYenS(p.target) + ' ／ 確定 ' + fmtYenS(confirmedTotal(p)) + '。新しい申請・寄付の検討を', go:"showSection('projects');filterProj('shortage',document.querySelectorAll('#section-projects .view-tab')[4])"}); });
   if (S.noBudget.length) acts.push({u:4, tag:'cont', ic:'⚙️', t:'送金予算の設定 ' + S.noBudget.length + '件', m:namesOf(S.noBudget,'name',3) + '。設定すると送金の進み具合が分かります', go:"showSection('projects')"});
   acts.sort(function(a,b){ return a.u - b.u; });
@@ -955,7 +959,7 @@ function renderDashboard() {
         var p = getProjById(d.projId);
         var tag = d.result === '申請中' ? '<span class="badge b-blue">結果待ち</span>' : '<span class="badge b-green">入金待ち</span>';
         var when = d.result === '申請中' ? (d.decisionTiming || '決定時期 未定') : ('入金予定 ' + (d.payment || '未定'));
-        return '<div class="prow-hd" style="padding:6px 0;border-bottom:1px solid #EDF3F9"><span class="prow-name">' + tag + escH(d.name) + '</span><span class="prow-val">' + escH(when) + '</span></div>'
+        return '<div class="prow-hd" style="padding:6px 0;border-bottom:1px solid #EDF3F9;cursor:pointer" onclick="goDonor(\'' + d.id + '\',\'' + (d.result === '申請中' ? 'result' : 'payConfirmDate') + '\')"><span class="prow-name">' + tag + escH(d.name) + '</span><span class="prow-val">' + escH(when) + '</span></div>'
           + '<div style="font-size:10px;color:var(--text-dim);margin:-2px 0 4px">' + escH(p ? p.name : '') + '</div>';
       }).join('')
     : '<div class="dh-empty">予定されている結果通知・入金はありません</div>';
@@ -1068,7 +1072,7 @@ function renderDonors(f) {
     tb.innerHTML = '<tr><td colspan="16"><div class="empty-state">データがありません</div></td></tr>';
     return;
   }
-  const E = (d, f, html, style) => `<td class="ed"${style?` style="${style}"`:''} onclick="edCell(this,'${d.id}','${f}')">${html}</td>`;
+  const E = (d, f, html, style) => `<td class="ed" data-f="${f}"${style?` style="${style}"`:''} onclick="edCell(this,'${d.id}','${f}')">${html}</td>`;
   const dim = v => v ? escH(v) : '<span style="color:var(--text-dim)">—</span>';
   tb.innerHTML = data.map(d => {
     const proj = getProjById(d.projId);
@@ -1076,7 +1080,7 @@ function renderDonors(f) {
     const rb   = d.result==='採択'?'b-green':d.result==='不採択'?'b-red':'b-blue';
     const payBtn = (!d.payConfirmDate && d.result==='採択') ? `<button class="ed-today" title="入金確認日を今日にする" onclick="event.stopPropagation();edToday('${d.id}')">＋今日</button>` : '';
     return `<tr id="drow-${d.id}">
-      <td class="ed d-name" onclick="edCell(this,'${d.id}','name')"><b>${escH(d.name)}</b></td>
+      <td class="ed d-name" data-f="name" onclick="edCell(this,'${d.id}','name')"><b>${escH(d.name)}</b></td>
       ${E(d,'projId', escH(proj?proj.name:'—'), 'font-size:11px;max-width:150px;overflow:hidden;text-overflow:ellipsis')}
       ${E(d,'priority', `<span class="prio-${(d.priority||'C').toLowerCase()}">${escH(d.priority||'')}</span>`)}
       ${E(d,'recruitPeriod', dim(d.recruitPeriod), 'font-size:10px;color:var(--text-muted)')}
@@ -1087,7 +1091,7 @@ function renderDonors(f) {
       ${E(d,'result', `<span class="badge ${rb}">${escH(d.result)}</span>`)}
       ${E(d,'applyDate', dim(d.applyDate), 'font-size:10px;color:var(--text-muted)')}
       ${E(d,'resultDate', dim(d.resultDate), 'font-size:10px;color:var(--text-muted)')}
-      <td class="ed" style="font-size:10px;color:var(--text-muted)" onclick="edCell(this,'${d.id}','payConfirmDate')">${dim(d.payConfirmDate)}${payBtn}</td>
+      <td class="ed" data-f="payConfirmDate" style="font-size:10px;color:var(--text-muted)" onclick="edCell(this,'${d.id}','payConfirmDate')">${dim(d.payConfirmDate)}${payBtn}</td>
       ${E(d,'payment', dim(d.payment), 'font-size:10px;color:var(--text-muted)')}
       <td class="ed" onclick="edCell(this,'${d.id}','url')">${d.url?`<a href="${escH(d.url)}" target="_blank" class="url-link" onclick="event.stopPropagation()">🔗開く</a>`:dim('')}</td>
       ${E(d,'notes', dim(d.notes), 'font-size:10px;color:var(--text-muted);max-width:160px;overflow:hidden;text-overflow:ellipsis')}
@@ -1155,6 +1159,22 @@ function edCell(td, id, field) {
   td.innerHTML = ''; td.appendChild(inp);
   inp.focus();
   if (inp.select && inp.type === 'text') inp.select();
+}
+// ダッシュボードから、助成金・ドナー管理の該当行へ移動して目立たせる
+function goDonor(id, field) {
+  showSection('donors');
+  var tabs = document.querySelectorAll('#section-donors .view-tab');
+  if (tabs.length) filterDonor('all', tabs[0]);
+  var tr = document.getElementById('drow-' + id);
+  if (!tr) { showToast('この年度の一覧に見つかりませんでした', 'err'); return; }
+  var wrap = tr.closest('.table-scroll');
+  var td = field ? tr.querySelector('td[data-f="' + field + '"]') : null;
+  if (wrap) wrap.scrollLeft = td ? Math.max(0, td.offsetLeft - wrap.clientWidth / 2) : 0;
+  var top = tr.getBoundingClientRect().top + window.pageYOffset - window.innerHeight / 2;
+  window.scrollTo({ left:0, top:Math.max(0, top), behavior:'smooth' });
+  tr.classList.add('go-hit');
+  if (td) td.classList.add('go-cell');
+  setTimeout(function(){ tr.classList.remove('go-hit'); if (td) td.classList.remove('go-cell'); }, 4000);
 }
 function todayStr() {
   var t = new Date();
