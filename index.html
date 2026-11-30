@@ -267,6 +267,7 @@ body{font-size:13px;line-height:1.6;}
 .b-red{background:#FDECEC;color:var(--danger);border:1px solid #F5C6C6;}
 .b-green{background:#E6F2FB;color:var(--accent2);border:1px solid #BBD9F2;}
 .b-blue{background:#E6F0FA;color:var(--accent);border:1px solid #B9D2EC;}
+.b-amber{background:#FFF4E0;color:#9A6200;border:1px solid #F2D49B;}
 .b-gray{background:#EEF2F7;color:var(--text-muted);border:1px solid #D6DFEA;}
 .b-laos{background:#E6F0FA;color:var(--laos);border:1px solid #B9D2EC;}
 .b-cambodia{background:#FDECEC;color:var(--cambodia);border:1px solid #F5C6C6;}
@@ -299,7 +300,7 @@ body{font-size:13px;line-height:1.6;}
 .todo:last-child{border-bottom:none;}
 .todo:hover{background:#F8FBFE;}
 .todo-ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
-.todo-ic.t-blue{background:#E6F0FA;}.todo-ic.t-amber{background:#FFF4E0;}.todo-ic.t-gray{background:#EEF2F7;}.todo-ic.t-green{background:#E5F4EE;}
+.todo-ic.t-blue{background:#E6F0FA;}.todo-ic.t-red{background:#FDECEC;}.todo-ic.t-amber{background:#FFF4E0;}.todo-ic.t-gray{background:#EEF2F7;}.todo-ic.t-green{background:#E5F4EE;}
 .todo-main{flex:1;min-width:0;}
 .todo-title{font-size:13px;font-weight:600;}
 .todo-meta{font-size:11px;color:var(--text-muted);margin-top:2px;}
@@ -398,7 +399,7 @@ body{font-size:13px;line-height:1.6;}
       </div>
 
       <div class="dh-grid">
-        <div class="card"><div class="card-header"><div class="card-title">📝 確認しておきたいこと</div><span class="badge b-blue" id="d-todo-cnt">0件</span></div><div class="card-body" id="d-todo"></div></div>
+        <div class="card"><div class="card-header"><div class="card-title">📌 直近の対応（急ぎの順）</div><span class="badge b-blue" id="d-todo-cnt">0件</span></div><div class="card-body" id="d-todo"></div></div>
         <div class="card"><div class="card-header"><div class="card-title">💰 助成金・ドナーの状況</div></div><div class="card-body">
           <div class="chip-row" id="d-donor-sum"></div>
           <div style="font-size:11px;color:var(--text-muted);margin:14px 0 6px">これからの予定（入金予定月順）</div>
@@ -464,30 +465,42 @@ body{font-size:13px;line-height:1.6;}
 
     <!-- ─── REMINDER ─── -->
     <section class="section" id="section-reminder">
+      <div class="fhint" style="margin-bottom:14px;line-height:1.8">
+        毎週月曜の<b>「今週の確認」メール</b>は、GitHub から自動で送られます（さくらのメールサーバー経由。返信は関に届きます）。<br>
+        毎週月曜に、下の3人を宛先にした<b>1通</b>が届きます（助成金・報告書を「海外事業／緊急救援／外国ルーツの子ども支援」の3分野に分けて記載）。<b>上旬・中旬の回だけ</b>、同じメールに資金調達の欄（ダッシュボードURL付き）が加わります。<br>
+        開始：<b>2026年12月7日（月）</b>から（それまでは送られません）。
+      </div>
       <div class="rm-wrap">
         <div style="display:flex;flex-direction:column;gap:16px">
-          <div class="card"><div class="card-header"><div class="card-title">🔔 配信設定</div><span class="badge b-gray" id="rm-stat">未読込</span></div><div class="card-body">
-            <div class="rm-row"><div><div class="rm-lbl">リマインダーを配信する</div><div class="rm-desc">オフにすると自動配信を止めます</div></div><label class="switch"><input type="checkbox" id="rm-enabled" onchange="rmChanged()"><span></span></label></div>
-            <div class="rm-row"><div><div class="rm-lbl">上旬（第1月曜日の朝）</div><div class="rm-desc">1〜7日の月曜日。祝日の場合は翌火曜日</div></div><label class="switch"><input type="checkbox" id="rm-early" onchange="rmChanged()"><span></span></label></div>
-            <div class="rm-row"><div><div class="rm-lbl">中旬（11日以降最初の月曜日の朝）</div><div class="rm-desc">11〜17日の月曜日。祝日の場合は翌火曜日</div></div><label class="switch"><input type="checkbox" id="rm-mid" onchange="rmChanged()"><span></span></label></div>
-            <div class="rm-row"><div><div class="rm-lbl">配信時刻</div><div class="rm-desc">朝 8:00ごろ（日本時間）に自動送信されます</div></div><div class="rm-next" id="rm-next"></div></div>
-            <div class="fg" style="margin-top:12px"><label class="flbl">ダッシュボードURL（メール末尾に記載）</label><input class="finput" id="rm-url" oninput="rmChanged()"></div>
+          <div class="card"><div class="card-header"><div class="card-title">🔔 お知らせの設定</div><span class="badge b-gray" id="rmd-stat">未読込</span></div><div class="card-body">
+            <div class="rm-row"><div><div class="rm-lbl">資金調達の欄を加える</div><div class="rm-desc">オフにすると、月曜のメールに資金調達の欄を入れません</div></div><label class="switch"><input type="checkbox" id="rmd-enabled" onchange="rmChanged()"><span></span></label></div>
+            <div class="rm-row"><div><div class="rm-lbl">上旬（1〜7日の月曜日）</div><div class="rm-desc">月はじめの状況共有</div></div><label class="switch"><input type="checkbox" id="rmd-early" onchange="rmChanged()"><span></span></label></div>
+            <div class="rm-row"><div><div class="rm-lbl">中旬（11〜17日の月曜日）</div><div class="rm-desc">月なかの状況共有</div></div><label class="switch"><input type="checkbox" id="rmd-mid" onchange="rmChanged()"><span></span></label></div>
+            <div class="rm-row"><div><div class="rm-lbl">送られる日</div><div class="rm-desc">月曜 9:00〜9:30ごろ（週1回の確認メールと同じ）</div></div><div class="rm-next" id="rmd-next"></div></div>
+            <div class="fg" style="margin-top:12px"><label class="flbl">ダッシュボードURL（欄の最後に記載）</label><input class="finput" id="rmd-url" oninput="rmChanged()"></div>
           </div></div>
 
-          <div class="card"><div class="card-header"><div class="card-title">👥 送信先</div><button class="btn btn-ghost btn-sm" onclick="rmAddRcp()">＋ 追加</button></div><div class="card-body">
-            <table class="rcp-table"><tbody id="rm-rcp"></tbody></table>
-            <div class="rm-desc" style="margin-top:8px">宛名は「〇〇さん」としてメール冒頭に入ります。メールは一人ずつ個別に送られます。</div>
+          <div class="card"><div class="card-header"><div class="card-title">👥 宛先（全員を To に入れて1通）</div><button class="btn btn-ghost btn-sm" onclick="rmAddRcp()">＋ 追加</button></div><div class="card-body">
+            <table class="rcp-table">
+              <thead><tr><td class="rm-desc">氏名</td><td class="rm-desc">アドレス（必須・@efa-japan.org）</td><td></td></tr></thead>
+              <tbody id="rmd-rcp"></tbody>
+            </table>
+            <div class="rm-desc" style="margin-top:8px;line-height:1.7">
+              ・メールはここに登録した @efa-japan.org のアドレスにだけ送られます（職員以外には送られません）。<br>
+              ・本文には担当者名を書きません（分野ごとにみんなで共有する形です）。
+            </div>
           </div></div>
 
           <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
-            <button class="btn btn-ghost" onclick="rmTestSend()">✉️ テスト送信（自分宛）</button>
-            <button class="btn btn-primary" id="rm-save-btn" onclick="rmSave()">設定を保存</button>
+            <button class="btn btn-ghost" onclick="rmCopy()">📋 文面をコピー</button>
+            <button class="btn btn-ghost" onclick="rmTestSend()">✉️ テスト送信</button>
+            <button class="btn btn-primary" id="rmd-save-btn" onclick="rmSave()">設定を保存</button>
           </div>
         </div>
 
-        <div class="card"><div class="card-header"><div class="card-title">👀 メールのプレビュー</div><select class="fselect" id="rm-prev-who" style="width:auto;padding:3px 8px" onchange="rmPreview()"></select></div><div class="card-body">
-          <div class="mail-prev" id="rm-preview"></div>
-          <div class="rm-desc" style="margin-top:8px">※ 実際のメールは配信日時点のデータ（GitHub上の ngo_data.json）から作られます。</div>
+        <div class="card"><div class="card-header"><div class="card-title">👀 メールのイメージ</div><select class="fselect" id="rmd-prev-who" style="display:none" onchange="rmPreview()"></select></div><div class="card-body">
+          <div class="mail-prev" id="rmd-preview"></div>
+          <div class="rm-desc" style="margin-top:8px">※ 灰色の部分は、毎週の定期タスクが台帳・トラッカーから作ります（例）。資金調達の欄は、送る日の時点の GitHub 上のデータから作られます（上旬・中旬のみ）。</div>
         </div></div>
       </div>
     </section>
@@ -812,16 +825,32 @@ function currentFY(d) { d = d || new Date(); return d.getMonth() >= 3 ? d.getFul
 function currentQ(d)  { d = d || new Date(); var m = d.getMonth() + 1; return m>=4&&m<=6?'Q1':m>=7&&m<=9?'Q2':m>=10&&m<=12?'Q3':'Q4'; }
 function escH(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
-// ダッシュボード・リマインダー共通の集計（データは変更しない）
-function buildSummary() {
+// 「2025年9月予定」「2025-09」「2025/09/30」などから年月を取り出す（月の通し番号を返す）
+function ymOf(v) {
+  var m = String(v || '').match(/(\d{4})\D{1,2}(\d{1,2})/);
+  return m ? parseInt(m[1],10) * 12 + parseInt(m[2],10) : null;
+}
+function ymLabel(n) { return Math.floor((n-1)/12) + '年' + (((n-1)%12)+1) + '月'; }
+
+// ダッシュボード・メール要約で共通の集計（データは変更しない）
+// scripts/funding_digest.py の summarize() と同じ判定
+function buildSummary(today) {
+  today = today || new Date();
+  var nowYm = today.getFullYear() * 12 + today.getMonth() + 1;
   var ps = activeProjs();
   var dons = activeDonors();
   var tgt  = ps.reduce(function(s,p){ return s+(p.target||0); }, 0);
   var conf = ps.reduce(function(s,p){ return s+confirmedTotal(p); }, 0);
-  var shPs = ps.filter(function(p){ return shortage(p) > 0; });
+  var shPs = ps.filter(function(p){ return shortage(p) > 0; }).sort(function(a,b){ return shortage(b)-shortage(a); });
   var sh   = shPs.reduce(function(s,p){ return s+shortage(p); }, 0);
   var pending = dons.filter(function(d){ return d.result === '申請中'; });
   var awaitingPay = dons.filter(function(d){ return d.result === '採択' && (d.adopted||0) > 0 && !d.payConfirmDate; });
+  // 対応が必要（期限を過ぎた・今月）
+  var resultCheck = pending.filter(function(d){ var y = ymOf(d.decisionTiming); return y !== null && y < nowYm; });
+  var resultSoon  = pending.filter(function(d){ var y = ymOf(d.decisionTiming); return y !== null && y >= nowYm && y <= nowYm + 1; });
+  var payCheck    = awaitingPay.filter(function(d){ var y = ymOf(d.payment); return y !== null && y <= nowYm; });
+  var paySoon     = awaitingPay.filter(function(d){ var y = ymOf(d.payment); return y !== null && y === nowYm + 1; });
+  var adoptedMissing = dons.filter(function(d){ return d.result === '採択' && !((d.adopted||0) > 0); });
   var budgetPs = ps.filter(function(p){ return (p.remitBudget||0) > 0; });
   var noBudget = ps.filter(function(p){ return !(p.remitBudget > 0); });
   var budgetIds = budgetPs.map(function(p){ return p.id; });
@@ -829,13 +858,16 @@ function buildSummary() {
   var remitActual = remittances.filter(function(r){ return budgetIds.indexOf(r.projId) >= 0; })
                                .reduce(function(s,r){ return s+(r.actual||0); }, 0);
   var cq = null, cqOpen = [];
-  if (currentFY() === activeYear) {
-    cq = currentQ();
+  if (currentFY(today) === activeYear) {
+    cq = currentQ(today);
     var ids = ps.map(function(p){ return p.id; });
     cqOpen = remittances.filter(function(r){ return ids.indexOf(r.projId) >= 0 && r.quarter === cq && !(r.actual > 0); });
   }
-  return { ps:ps, dons:dons, tgt:tgt, conf:conf, rate:(tgt>0?Math.round(conf/tgt*100):0), shPs:shPs, sh:sh,
-           pending:pending, awaitingPay:awaitingPay, noBudget:noBudget, budgetPs:budgetPs,
+  return { nowYm:nowYm, ps:ps, dons:dons, tgt:tgt, conf:conf, rate:(tgt>0?Math.round(conf/tgt*100):0), shPs:shPs, sh:sh,
+           pending:pending, awaitingPay:awaitingPay,
+           resultCheck:resultCheck, resultSoon:resultSoon, payCheck:payCheck, paySoon:paySoon, adoptedMissing:adoptedMissing,
+           actionCount: resultCheck.length + payCheck.length + adoptedMissing.length + cqOpen.length,
+           noBudget:noBudget, budgetPs:budgetPs,
            remitBudgetTotal:remitBudgetTotal, remitActual:remitActual,
            remitRate:(remitBudgetTotal>0?Math.round(remitActual/remitBudgetTotal*100):null),
            cq:cq, cqOpen:cqOpen };
@@ -854,10 +886,7 @@ function renderDashboard() {
   document.getElementById('dh-greet').textContent = h < 11 ? 'おはようございます' : (h < 18 ? 'こんにちは' : 'おつかれさまです');
   document.getElementById('dh-date').textContent = now.toLocaleDateString('ja-JP', {year:'numeric',month:'long',day:'numeric',weekday:'short'}) + ' ・ ' + activeYear + '年度を表示中';
   var st = activeYear + '年度は目標の ' + S.rate + '% を確保しています。';
-  var extra = [];
-  if (S.pending.length) extra.push('結果待ち ' + S.pending.length + '件');
-  if (S.awaitingPay.length) extra.push('入金確認待ち ' + S.awaitingPay.length + '件');
-  st += extra.length ? '（' + extra.join('・') + '）' : '';
+  st += S.actionCount ? ' いま対応が必要なことが ' + S.actionCount + '件あります。' : ' いま急ぎの対応はありません。';
   document.getElementById('dh-status').textContent = st;
 
   // KPI
@@ -876,17 +905,25 @@ function renderDashboard() {
     : fmtYenS(S.remitActual) + ' ／ ' + fmtYenS(S.remitBudgetTotal);
   document.getElementById('d-remit-bar').style.width = (S.remitRate ? Math.min(S.remitRate,100) : 0) + '%';
 
-  // 確認しておきたいこと
-  var todos = [];
-  if (S.pending.length) todos.push({ic:'⏳', c:'t-blue', t:'結果待ちの申請 ' + S.pending.length + '件', m:namesOf(S.pending,'name') , go:"showSection('donors');filterDonor('申請中',document.querySelectorAll('#section-donors .view-tab')[1])"});
-  if (S.awaitingPay.length) todos.push({ic:'💴', c:'t-green', t:'入金確認待ち ' + S.awaitingPay.length + '件', m:namesOf(S.awaitingPay,'name') + '（入金確認日を入力すると完了）', go:"showSection('donors')"});
-  if (S.cqOpen.length) todos.push({ic:'✈️', c:'t-amber', t:'今期（' + Q_LABELS[S.cq] + '）の送金実績 未入力 ' + S.cqOpen.length + '件', m:'送金後に実績額・送金日を入力してください', go:"showSection('remittance')"});
-  if (S.shPs.length) todos.push({ic:'🎯', c:'t-amber', t:'目標に向けて調達中の事業 ' + S.shPs.length + '件', m:'あと合計 ' + fmtYenS(S.sh) + '（' + namesOf(S.shPs,'name') + '）', go:"showSection('projects');filterProj('shortage',document.querySelectorAll('#section-projects .view-tab')[4])"});
-  if (S.noBudget.length) todos.push({ic:'⚙️', c:'t-gray', t:'送金予算が未設定の事業 ' + S.noBudget.length + '件', m:'設定すると送金の進み具合が表示されます', go:"showSection('projects')"});
-  document.getElementById('d-todo-cnt').textContent = todos.length + '件';
-  document.getElementById('d-todo').innerHTML = todos.length
-    ? todos.map(function(x){ return '<div class="todo" onclick="' + x.go + '"><div class="todo-ic ' + x.c + '">' + x.ic + '</div><div class="todo-main"><div class="todo-title">' + escH(x.t) + '</div><div class="todo-meta">' + escH(x.m) + '</div></div><div class="todo-go">開く ›</div></div>'; }).join('')
-    : '<div class="dh-empty">いま確認が必要なことはありません 🌿</div>';
+  // 直近の対応（急ぎの順）
+  var TAG = { over:['期限を過ぎています','b-red'], now:['今月','b-amber'], next:['来月','b-blue'], cont:['継続','b-gray'] };
+  var acts = [];
+  function projName(d){ var p = getProjById(d.projId); return p ? p.name : ''; }
+  S.resultCheck.forEach(function(d){ acts.push({u:0, tag:'over', ic:'📬', t:d.name + '：結果の確認', m:'結果の時期（' + (d.decisionTiming||'') + '）を過ぎています。結果を確かめて「結果」を入力 ／ ' + projName(d), go:"showSection('donors')"}); });
+  S.payCheck.forEach(function(d){ var y = ymOf(d.payment); acts.push({u:(y < S.nowYm ? 0 : 1), tag:(y < S.nowYm ? 'over' : 'now'), ic:'💴', t:d.name + '：入金の確認（' + fmtYenS(d.adopted) + '）', m:'入金予定 ' + d.payment + '。入金を確かめたら「入金確認日」を入力 ／ ' + projName(d), go:"showSection('donors')"}); });
+  S.adoptedMissing.forEach(function(d){ acts.push({u:1, tag:'now', ic:'✏️', t:d.name + '：採択額の入力', m:'結果が「採択」ですが、採択額が 0 のままです ／ ' + projName(d), go:"showSection('donors')"}); });
+  if (S.cqOpen.length) acts.push({u:1, tag:'now', ic:'✈️', t:'今期（' + Q_LABELS[S.cq] + '）の送金実績の入力 ' + S.cqOpen.length + '件', m:namesOf(S.cqOpen.map(function(r){ var p = getProjById(r.projId); return {name: p ? p.name : r.projId}; }),'name',3) + '。送金したら実績額と送金日を入力', go:"showSection('remittance')"});
+  S.resultSoon.forEach(function(d){ var y = ymOf(d.decisionTiming); acts.push({u:2, tag:(y === S.nowYm ? 'now' : 'next'), ic:'⏳', t:d.name + '：結果待ち（' + fmtYenS(d.applied) + '）', m:'結果の時期 ' + d.decisionTiming + ' ／ ' + projName(d), go:"showSection('donors')"}); });
+  S.paySoon.forEach(function(d){ acts.push({u:2, tag:'next', ic:'💴', t:d.name + '：入金予定（' + fmtYenS(d.adopted) + '）', m:'入金予定 ' + d.payment + ' ／ ' + projName(d), go:"showSection('donors')"}); });
+  S.shPs.forEach(function(p){ acts.push({u:3, tag:'cont', ic:'🎯', t:p.name + '：目標まであと ' + fmtYenS(shortage(p)), m:'目標 ' + fmtYenS(p.target) + ' ／ 確定 ' + fmtYenS(confirmedTotal(p)) + '。新しい申請・寄付の検討を', go:"showSection('projects');filterProj('shortage',document.querySelectorAll('#section-projects .view-tab')[4])"}); });
+  if (S.noBudget.length) acts.push({u:4, tag:'cont', ic:'⚙️', t:'送金予算の設定 ' + S.noBudget.length + '件', m:namesOf(S.noBudget,'name',3) + '。設定すると送金の進み具合が分かります', go:"showSection('projects')"});
+  acts.sort(function(a,b){ return a.u - b.u; });
+  var urgent = acts.filter(function(x){ return x.u <= 1; }).length;
+  document.getElementById('d-todo-cnt').textContent = urgent ? '対応 ' + urgent + '件' : '急ぎなし';
+  document.getElementById('d-todo-cnt').className = 'badge ' + (urgent ? 'b-amber' : 'b-gray');
+  document.getElementById('d-todo').innerHTML = acts.length
+    ? acts.map(function(x){ return '<div class="todo" onclick="' + x.go + '"><div class="todo-ic ' + (x.u===0?'t-red':x.u===1?'t-amber':x.u===2?'t-blue':'t-gray') + '">' + x.ic + '</div><div class="todo-main"><div class="todo-title">' + escH(x.t) + ' <span class="badge ' + TAG[x.tag][1] + '">' + TAG[x.tag][0] + '</span></div><div class="todo-meta">' + escH(x.m) + '</div></div><div class="todo-go">開く ›</div></div>'; }).join('')
+    : '<div class="dh-empty">いま対応が必要なことはありません 🌿</div>';
 
   // ドナー状況チップ
   var byR = {採択:0, 申請中:0, 不採択:0};
@@ -1688,16 +1725,18 @@ function downloadLocal() {
 // REMINDER  （reminder_config.json を同じリポジトリに保存）
 // ═══════════════════════════════════════════
 var RM = { file:'reminder_config.json', sha:null, loaded:false, cfg:null };
+var RM_START = new Date(2026, 11, 7);   // 配信開始日（週次の確認メールと同じ）
 var RM_DEFAULT = {
   enabled: true,
   slots: { early: true, mid: true },
   dashboardUrl: 'https://efajapan.github.io/ngo-app-ui/',
   recipients: [
-    { name:'関',   email:'' },
-    { name:'ミン', email:'' },
-    { name:'鎌倉', email:'' }
+    { name:'関',   call:'関さん',   email:'' },
+    { name:'ミン', call:'ミンさん', email:'' },
+    { name:'鎌倉', call:'さちさん', email:'' }
   ]
 };
+var RM_MAIL_RE = /^[^@\s]+@efa-japan\.org$/i;
 function rmApiUrl(path) { return 'https://api.github.com/repos/' + GH.owner + '/' + GH.repo + '/contents/' + path; }
 function rmClone(o) { return JSON.parse(JSON.stringify(o)); }
 
@@ -1708,12 +1747,13 @@ function rmOpen() {
 }
 
 function rmLoad() {
-  if (!ghPat()) { document.getElementById('rm-stat').textContent = '⚙でトークン設定が必要'; return; }
-  document.getElementById('rm-stat').textContent = '読込中…';
+  var st = document.getElementById('rmd-stat');
+  if (!ghPat()) { st.textContent = '⚙でトークン設定が必要'; return; }
+  st.textContent = '読込中…';
   fetch(rmApiUrl(RM.file) + '?ref=' + GH.branch, { headers: ghHeaders() })
   .then(function(res){
-    if (res.status === 404) { RM.loaded = true; document.getElementById('rm-stat').textContent = '未保存（初期値）'; return null; }
-    if (!res.ok) { document.getElementById('rm-stat').textContent = '読込失敗'; return null; }
+    if (res.status === 404) { RM.loaded = true; st.textContent = '未保存（初期値）'; return null; }
+    if (!res.ok) { st.textContent = '読込失敗'; return null; }
     return res.json();
   })
   .then(function(file){
@@ -1726,112 +1766,133 @@ function rmLoad() {
     RM.cfg = Object.assign(rmClone(RM_DEFAULT), c);
     RM.cfg.slots = Object.assign({ early:true, mid:true }, c.slots || {});
     if (!Array.isArray(RM.cfg.recipients)) RM.cfg.recipients = rmClone(RM_DEFAULT.recipients);
+    RM.cfg.recipients.forEach(function(r){ if (!r.call) r.call = (r.name || '') + 'さん'; if (r.email == null) r.email = ''; });
     RM.loaded = true;
-    document.getElementById('rm-stat').textContent = '保存済みの設定';
+    st.textContent = '保存済みの設定';
     rmFill();
   })
-  .catch(function(e){ document.getElementById('rm-stat').textContent = '接続エラー'; });
+  .catch(function(){ st.textContent = '接続エラー'; });
 }
 
 function rmFill() {
   var c = RM.cfg;
-  document.getElementById('rm-enabled').checked = !!c.enabled;
-  document.getElementById('rm-early').checked = !!c.slots.early;
-  document.getElementById('rm-mid').checked = !!c.slots.mid;
-  document.getElementById('rm-url').value = c.dashboardUrl || '';
-  document.getElementById('rm-rcp').innerHTML = c.recipients.map(function(r, i){
-    return '<tr><td style="width:28%"><input class="finput" placeholder="宛名（例：関）" value="' + escH(r.name) + '" oninput="rmRcpEdit(' + i + ',\'name\',this.value)"></td>'
-      + '<td><input class="finput" type="email" placeholder="name@example.org" value="' + escH(r.email) + '" oninput="rmRcpEdit(' + i + ',\'email\',this.value)"></td>'
-      + '<td style="width:36px"><button class="btn-del" title="削除" onclick="rmDelRcp(' + i + ')">✕</button></td></tr>';
-  }).join('') || '<tr><td class="rm-desc">送信先がありません</td></tr>';
-  var sel = document.getElementById('rm-prev-who');
-  sel.innerHTML = c.recipients.map(function(r, i){ return '<option value="' + i + '">' + escH(r.name || '（宛名なし）') + 'さん宛</option>'; }).join('');
+  document.getElementById('rmd-enabled').checked = !!c.enabled;
+  document.getElementById('rmd-early').checked = !!c.slots.early;
+  document.getElementById('rmd-mid').checked = !!c.slots.mid;
+  document.getElementById('rmd-url').value = c.dashboardUrl || '';
+  document.getElementById('rmd-rcp').innerHTML = c.recipients.map(function(r, i){
+    return '<tr><td style="width:22%"><input class="finput" placeholder="例：鎌倉" value="' + escH(r.name) + '" oninput="rmRcpEdit(' + i + ',\'name\',this.value)"></td>'
+      + '<td><input class="finput" type="email" placeholder="name@efa-japan.org" value="' + escH(r.email) + '" oninput="rmRcpEdit(' + i + ',\'email\',this.value)"></td>'
+      + '<td style="width:36px"><button class="btn-del" title="外す" onclick="rmDelRcp(' + i + ')">✕</button></td></tr>';
+  }).join('') || '<tr><td colspan="4" class="rm-desc">受け取る人がいません</td></tr>';
+  rmFillWho();
   rmUpdateNext();
   rmPreview();
 }
+function rmFillWho() {
+  var sel = document.getElementById('rmd-prev-who');
+  var cur = sel.value;
+  sel.innerHTML = RM.cfg.recipients.map(function(r, i){ return '<option value="' + i + '">' + escH(r.name || '（氏名なし）') + 'さん宛</option>'; }).join('');
+  if (cur && sel.options[cur]) sel.value = cur;
+}
 function rmChanged() {
   var c = RM.cfg;
-  c.enabled = document.getElementById('rm-enabled').checked;
-  c.slots.early = document.getElementById('rm-early').checked;
-  c.slots.mid = document.getElementById('rm-mid').checked;
-  c.dashboardUrl = document.getElementById('rm-url').value.trim();
+  c.enabled = document.getElementById('rmd-enabled').checked;
+  c.slots.early = document.getElementById('rmd-early').checked;
+  c.slots.mid = document.getElementById('rmd-mid').checked;
+  c.dashboardUrl = document.getElementById('rmd-url').value.trim();
   rmUpdateNext(); rmPreview();
 }
-function rmRcpEdit(i, k, v) { RM.cfg.recipients[i][k] = v.trim(); if (k === 'name') { var o = document.getElementById('rm-prev-who').options[i]; if (o) o.text = (v.trim() || '（宛名なし）') + 'さん宛'; } rmPreview(); }
-function rmAddRcp() { RM.cfg.recipients.push({ name:'', email:'' }); rmFill(); }
+function rmRcpEdit(i, k, v) { RM.cfg.recipients[i][k] = v.trim(); if (k === 'name') rmFillWho(); rmPreview(); }
+function rmAddRcp() { RM.cfg.recipients.push({ name:'', call:'', email:'' }); rmFill(); }
 function rmDelRcp(i) {
   var r = RM.cfg.recipients[i];
-  if (!confirm((r.name || 'この送信先') + ' を送信先から外しますか？')) return;
+  if (!confirm((r.name || 'この人') + ' を受け取る人から外しますか？')) return;
   RM.cfg.recipients.splice(i, 1); rmFill();
 }
 
-// 次回配信予定日（祝日は送信側で翌火曜に振替）
-function rmNextDates(from) {
+// 上旬・中旬の月曜日（開始日より前は数えない）
+function rmSlotOf(d) {
+  if (d.getDay() !== 1) return null;
+  if (d.getDate() <= 7) return 'early';
+  if (d.getDate() >= 11 && d.getDate() <= 17) return 'mid';
+  return null;
+}
+function rmNextDates(from, n) {
   var out = [], d = new Date(from.getFullYear(), from.getMonth(), from.getDate());
-  for (var i = 0; i < 62 && out.length < 2; i++) {
-    var day = d.getDate();
-    if (d.getDay() === 1) {
-      if (RM.cfg.slots.early && day <= 7) out.push(new Date(d));
-      else if (RM.cfg.slots.mid && day >= 11 && day <= 17) out.push(new Date(d));
-    }
+  if (d < RM_START) d = new Date(RM_START);
+  for (var i = 0; i < 70 && out.length < (n || 2); i++) {
+    var s = rmSlotOf(d);
+    if (s && RM.cfg.slots[s]) out.push(new Date(d));
     d.setDate(d.getDate() + 1);
   }
   return out;
 }
+function rmFrom() { var now = new Date(); return now.getHours() >= 10 ? new Date(now.getTime() + 86400000) : now; }
 function rmUpdateNext() {
-  var el = document.getElementById('rm-next');
+  var el = document.getElementById('rmd-next');
   if (!RM.cfg.enabled || (!RM.cfg.slots.early && !RM.cfg.slots.mid)) { el.textContent = '停止中'; el.style.color = 'var(--text-dim)'; return; }
   el.style.color = '';
-  var now = new Date();
-  var start = now.getHours() >= 9 ? new Date(now.getTime() + 86400000) : now;
-  el.textContent = '次回 ' + rmNextDates(start).map(function(x){ return (x.getMonth()+1) + '/' + x.getDate() + '(月)'; }).join('、');
+  el.textContent = '次回 ' + rmNextDates(rmFrom()).map(function(x){ return (x.getMonth()+1) + '/' + x.getDate() + '(月)'; }).join('、');
 }
 
-// メール文面（scripts/send_reminder.py と同じ構成）
-function buildReminderMail(name, date) {
+// 資金調達の欄（scripts/reminder_section.py と同じ文面・同じ判定）
+function buildFundSection(date) {
   date = date || new Date();
-  var S = buildSummary();
+  var S = buildSummary(date);
   var period = (date.getMonth() + 1) + '月' + (date.getDate() <= 10 ? '上旬' : '中旬');
-  var subject = '【資金調達ダッシュボード】' + period + 'の状況共有';
-  var L = [];
-  L.push((name || '') + 'さん');
-  L.push('');
-  L.push('おはようございます。');
-  L.push(period + 'の資金調達の状況をお送りします。お手すきの際にご覧ください。');
-  L.push('');
-  L.push('■ ' + activeYear + '年度の全体');
-  L.push('・確定資金 ' + fmtYenS(S.conf) + ' ／ 目標 ' + fmtYenS(S.tgt) + '（' + S.rate + '%）');
-  L.push('');
-  L.push('■ 直近の状況と対応');
-  var n = 0;
-  if (S.pending.length)     { L.push('・結果待ちの申請：' + S.pending.length + '件（' + namesOf(S.pending,'name') + '）'); n++; }
-  if (S.awaitingPay.length) { L.push('・入金確認待ち：' + S.awaitingPay.length + '件（' + namesOf(S.awaitingPay,'name') + '）'); n++; }
-  if (S.cqOpen.length)      { L.push('・今期の送金実績：' + S.cqOpen.length + '件が未入力'); n++; }
-  if (S.shPs.length)        { L.push('・目標に向けて調達中の事業：' + S.shPs.length + '件（あと合計 ' + fmtYenS(S.sh) + '）'); n++; }
-  if (S.noBudget.length)    { L.push('・送金予算が未設定の事業：' + S.noBudget.length + '件'); n++; }
-  if (!n) L.push('・いま特に対応が必要なことはありません。');
-  L.push('');
-  L.push('詳細はダッシュボードでご確認ください。');
-  L.push(RM.cfg && RM.cfg.dashboardUrl ? RM.cfg.dashboardUrl : RM_DEFAULT.dashboardUrl);
-  L.push('');
-  L.push('――');
-  L.push('このメールは月2回（上旬・中旬の月曜日の朝）自動でお送りしています。');
-  L.push('EFA JAPAN 資金調達管理（NGO Ops）');
-  return { subject: subject, body: L.join('\n') };
+  var L = ['■ 資金調達（' + period + '）'];
+  L.push('・' + activeYear + '年度：確定資金 ' + fmtYenS(S.conf) + ' ／ 目標 ' + fmtYenS(S.tgt) + '（' + S.rate + '%）');
+  var ask = [];
+  if (S.resultCheck.length)    ask.push('結果の確認 ' + S.resultCheck.length + '件');
+  if (S.payCheck.length)       ask.push('入金の確認 ' + S.payCheck.length + '件');
+  if (S.adoptedMissing.length) ask.push('採択額の入力 ' + S.adoptedMissing.length + '件');
+  if (S.cqOpen.length)         ask.push('今期の送金実績の入力 ' + S.cqOpen.length + '件');
+  var soon = [];
+  if (S.resultSoon.length) soon.push('結果の通知 ' + S.resultSoon.length + '件');
+  if (S.paySoon.length)    soon.push('入金 ' + S.paySoon.length + '件');
+  if (ask.length)  L.push('・お願いしたいこと：' + ask.join('、'));
+  if (soon.length) L.push('・近く予定：' + soon.join('、'));
+  if (S.shPs.length) L.push('・目標まであと：合計 ' + fmtYenS(S.sh) + '（' + S.shPs.length + '事業）');
+  if (!ask.length && !soon.length) L.push('・いま急ぎの対応はありません。');
+  L.push('・詳細：' + ((RM.cfg && RM.cfg.dashboardUrl) || RM_DEFAULT.dashboardUrl));
+  return { period: period, text: L.join('\n') };
+}
+// scripts/send_mail.py の compose() と同じ組み立て（宛先全員に1通）
+var RM_CLOSING = '進み具合や困っていることがあれば、次のスタッフ定例会議、もしくは個別に関へ声がけをお願いします。';
+function rmMailFor(r, date) {
+  var f = buildFundSection(date);
+  var md = (date.getMonth() + 1) + '/' + date.getDate();
+  var subject = '【今週の確認】助成金・報告書／資金調達（' + md + '）　※資金調達は上旬・中旬のみ';
+  var body = ['みなさん', '', '関です。今週の確認をお送りします。', '',
+    '■ 助成金・報告書（締切・準備が近いもの）',
+    '［海外事業］', '・（例）〇〇財団／新規申請／締切 M/D（残りN日）／事務局内の締切 M/D／いま必要なこと',
+    '［緊急救援］', '・今週、締切が近い項目はありません',
+    '［外国ルーツの子ども支援］', '・（例）〇〇基金／公募開始前の準備／準備開始 M/D／いま必要なこと', '',
+    f.text, '', RM_CLOSING, '関', '', '（このメールは自動でお送りしています。返信は関に届きます。）'].join('\n');
+  return { subject: subject, body: body };
 }
 function rmPreview() {
-  var sel = document.getElementById('rm-prev-who');
-  var i = sel && sel.value !== '' ? parseInt(sel.value, 10) : 0;
-  var r = RM.cfg.recipients[i] || { name:'' };
-  var now = new Date();
-  var nx = rmNextDates(now.getHours() >= 9 ? new Date(now.getTime() + 86400000) : now);
-  var m = buildReminderMail(r.name, nx.length ? nx[0] : now);
-  document.getElementById('rm-preview').innerHTML = '<div class="mail-subj">件名：' + escH(m.subject) + '</div>' + escH(m.body);
+  var nx = rmNextDates(rmFrom(), 1);
+  var m = rmMailFor(null, nx.length ? nx[0] : RM_START);
+  var to = RM.cfg.recipients.filter(function(r){ return r.name; }).map(function(r){ return r.name; }).join('、') || '（未登録）';
+  var a = m.body.indexOf('■ 助成金・報告書'), b = m.body.indexOf('■ 資金調達');
+  var html = escH(m.body.slice(0, a)) + '<span style="color:var(--text-dim)">' + escH(m.body.slice(a, b)) + '</span>' + escH(m.body.slice(b));
+  document.getElementById('rmd-preview').innerHTML = '<div class="mail-subj">宛先：' + escH(to) + '<br>件名：' + escH(m.subject) + '</div>' + html;
+}
+function rmCopy() {
+  var nx = rmNextDates(rmFrom(), 1);
+  var t = buildFundSection(nx.length ? nx[0] : RM_START).text;
+  var done = function(){ showToast('📋 資金調達の欄をコピーしました', 'ok'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function(){ prompt('コピーしてください', t); });
+  else prompt('コピーしてください', t);
 }
 
 function rmValidate() {
-  var bad = RM.cfg.recipients.filter(function(r){ return r.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email); });
-  if (bad.length) { showToast('❌ メールアドレスの形式を確認してください（' + bad.map(function(r){ return r.name; }).join('、') + '）', 'err'); return false; }
+  var bad = RM.cfg.recipients.filter(function(r){ return r.name && !RM_MAIL_RE.test(r.email || ''); });
+  if (bad.length) { showToast('❌ アドレス（@efa-japan.org）を入れてください（' + bad.map(function(r){ return r.name || '氏名なし'; }).join('、') + '）', 'err'); return false; }
+  var noName = RM.cfg.recipients.filter(function(r){ return !r.name && r.email; });
+  if (noName.length) { showToast('❌ 氏名を入れてください', 'err'); return false; }
   return true;
 }
 function rmSave() {
@@ -1839,13 +1900,14 @@ function rmSave() {
   rmChanged();
   if (!rmValidate()) return;
   var cfg = rmClone(RM.cfg);
-  cfg.recipients = cfg.recipients.filter(function(r){ return r.name || r.email; });
+  cfg.recipients = cfg.recipients.filter(function(r){ return r.name; });
+  cfg.startDate = '2026-12-07';
   cfg.updatedAt = new Date().toISOString();
   var bytes = new TextEncoder().encode(JSON.stringify(cfg, null, 2));
   var bin = ''; for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
   var body = { message:'🔔 リマインダー設定更新 ' + new Date().toLocaleString('ja-JP'), content: btoa(bin), branch: GH.branch };
   if (RM.sha) body.sha = RM.sha;
-  var btn = document.getElementById('rm-save-btn'); btn.disabled = true;
+  var btn = document.getElementById('rmd-save-btn'); btn.disabled = true;
   fetch(rmApiUrl(RM.file), { method:'PUT', headers: ghHeaders(), body: JSON.stringify(body) })
   .then(function(res){
     btn.disabled = false;
@@ -1853,10 +1915,9 @@ function rmSave() {
       if (res.ok) {
         if (j.content) RM.sha = j.content.sha;
         RM.cfg = cfg;
-        document.getElementById('rm-stat').textContent = '保存済みの設定';
+        document.getElementById('rmd-stat').textContent = '保存済みの設定';
         rmFill();
-        var noMail = cfg.recipients.filter(function(r){ return !r.email; }).length;
-        showToast('✅ リマインダー設定を保存しました' + (noMail ? '（アドレス未入力 ' + noMail + '名は送信されません）' : ''), 'ok');
+        showToast('✅ お知らせの設定を保存しました', 'ok');
       } else {
         showToast('❌ 保存失敗(' + res.status + '): ' + (j.message || '').slice(0,60), 'err');
       }
@@ -1865,20 +1926,20 @@ function rmSave() {
   .catch(function(e){ btn.disabled = false; showToast('❌ ' + e.message, 'err'); });
 }
 
-// テスト送信（GitHub Actions を手動起動）
+// テスト送信（GitHub Actions の Staff mail を手動起動）
 function rmTestSend() {
   if (!ghPat()) { ghOpenConfig(); return; }
-  var first = RM.cfg.recipients.filter(function(r){ return r.email; })[0];
-  var to = prompt('テストメールの送信先アドレス（1件）', first ? first.email : '');
+  var first = RM.cfg.recipients.filter(function(r){ return r.name === '関' && r.email; })[0] || RM.cfg.recipients.filter(function(r){ return r.email; })[0];
+  var to = prompt('テストメールの送信先（@efa-japan.org、1件）', first ? first.email : '');
   if (!to) return;
   to = to.trim();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) { showToast('❌ アドレスの形式を確認してください', 'err'); return; }
-  fetch('https://api.github.com/repos/' + GH.owner + '/' + GH.repo + '/actions/workflows/reminder.yml/dispatches', {
+  if (!RM_MAIL_RE.test(to)) { showToast('❌ @efa-japan.org のアドレスを入れてください', 'err'); return; }
+  fetch('https://api.github.com/repos/' + GH.owner + '/' + GH.repo + '/actions/workflows/mail.yml/dispatches', {
     method:'POST', headers: ghHeaders(), body: JSON.stringify({ ref: GH.branch, inputs: { test_to: to } })
   })
   .then(function(res){
-    if (res.status === 204) showToast('✉️ テスト送信を開始しました。1〜2分で届きます（保存済みの設定・データで作成）', 'ok');
-    else res.text().then(function(t){ showToast('❌ 起動失敗(' + res.status + ')。reminder.yml の設置を確認してください', 'err'); });
+    if (res.status === 204) showToast('✉️ テスト送信を始めました。1〜2分で届きます（件名に［テスト］）', 'ok');
+    else showToast('❌ 起動できませんでした(' + res.status + ')。mail.yml の設置とトークンの権限を確認してください', 'err');
   })
   .catch(function(e){ showToast('❌ ' + e.message, 'err'); });
 }
@@ -1928,7 +1989,6 @@ setTimeout(() => banner && banner.remove(), 8000);
     </div>
   </div>
 </div>
-<div id="io-toast" class="io-toast"></div>
 
 </body>
 </html>
