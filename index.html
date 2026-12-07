@@ -331,6 +331,21 @@ body{font-size:13px;line-height:1.6;}
 tr.go-hit td{background:#FFF4E0 !important;transition:background .3s;}
 td.go-cell{box-shadow:inset 0 0 0 2px #C07A00 !important;}
 @keyframes edflash{from{background:#FFF4E0;}to{background:transparent;}}
+/* ── 今後4週間の期限 ── */
+.due-row{display:flex;gap:14px;align-items:center;padding:9px 6px;border-bottom:1px solid #EDF3F9;cursor:pointer;}
+.due-row:last-child{border-bottom:none;}
+.due-row:hover{background:#F8FBFE;}
+.due-date{width:84px;flex-shrink:0;display:flex;flex-direction:column;font-family:'DM Mono',monospace;}
+.due-date b{font-size:15px;color:var(--text);}
+.due-date span{font-size:10px;color:var(--text-muted);}
+.due-main{flex:1;min-width:0;}
+.due-title{font-size:13px;font-weight:600;}
+.due-meta{font-size:11px;color:var(--text-muted);margin-top:2px;}
+.due-soon .due-date b,.due-soon .due-date span{color:var(--danger);}
+.due-soon{background:#FFF7F7;}
+.due-over{opacity:.75;}
+.due-over .due-date b,.due-over .due-date span,.due-over .due-title{color:var(--text-dim);}
+
 /* ── 未保存の変更 ── */
 .gh-btn.dirty{background:#C07A00;border-color:#9A6200;animation:dirtypulse 2s ease-in-out infinite;}
 .gh-btn.dirty:hover{background:#9A6200;}
@@ -418,6 +433,8 @@ td.go-cell{box-shadow:inset 0 0 0 2px #C07A00 !important;}
         <div class="kpi2"><div class="kpi2-lbl">✈️ 送金の進み具合</div><div class="kpi2-val" id="d-remit-rate">—</div><div class="kpi2-sub" id="d-remit-sub">送金予算に対する実績</div><div class="prog-track"><div class="prog-fill" id="d-remit-bar" style="width:0;background:var(--accent2)"></div></div></div>
       </div>
 
+      <div class="card" style="margin-bottom:16px"><div class="card-header"><div class="card-title">🗓 今後4週間の期限（助成金・報告書）</div><span class="badge b-gray" id="d-due-cnt">なし</span></div><div class="card-body" id="d-due"></div></div>
+
       <div class="dh-grid">
         <div class="card"><div class="card-header"><div class="card-title">📌 直近の対応（急ぎの順）</div><span class="badge b-blue" id="d-todo-cnt">0件</span></div><div class="card-body" id="d-todo"></div></div>
         <div class="card"><div class="card-header"><div class="card-title">💰 助成金・ドナーの状況</div></div><div class="card-body">
@@ -465,9 +482,9 @@ td.go-cell{box-shadow:inset 0 0 0 2px #C07A00 !important;}
             <thead><tr>
               <th>ドナー名</th><th>対象プロジェクト</th><th>優先度</th>
               <th>公募期間</th><th>決定時期</th>
-              <th>申請額</th><th>採択額</th><th>採択率</th><th>結果</th>
+              <th>申請額</th><th>採択額</th><th>採択率</th><th>結果</th><th>次の期限</th><th>種別</th>
               <th>申請日</th><th>結果通知日</th><th>入金確認日</th><th>入金予定</th>
-              <th>URL</th><th>備考</th><th>操作</th>
+              <th>URL</th><th>備考</th><th>担当</th><th>進捗メモ</th><th>操作</th>
             </tr></thead>
             <tbody id="donor-tbody"></tbody>
           </table>
@@ -520,7 +537,7 @@ td.go-cell{box-shadow:inset 0 0 0 2px #C07A00 !important;}
 
         <div class="card"><div class="card-header"><div class="card-title">👀 メールのイメージ</div><select class="fselect" id="rmd-prev-who" style="display:none" onchange="rmPreview()"></select></div><div class="card-body">
           <div class="mail-prev" id="rmd-preview"></div>
-          <div class="rm-desc" style="margin-top:8px">※ 灰色の部分は、毎週の定期タスクが台帳・トラッカーから作ります（例）。資金調達の欄は、送る日の時点の GitHub 上のデータから作られます（上旬・中旬のみ）。</div>
+          <div class="rm-desc" style="margin-top:8px">※ どちらの欄も、送る日の時点の GitHub 上のデータから作られます。「助成金・報告書」はドナーの「次の期限」（今後4週間と期限超過）から、「資金調達」は上旬・中旬の回だけ入ります。担当・金額・進捗メモは載せません。</div>
         </div></div>
       </div>
     </section>
@@ -658,7 +675,7 @@ td.go-cell{box-shadow:inset 0 0 0 2px #C07A00 !important;}
       <div class="fg"><label class="flbl">プロジェクト・管理費名 *</label><input class="finput" id="pm-name" placeholder="例：ラオス農村保健事業"></div>
       <div class="frow">
         <div class="fg"><label class="flbl">対象国 *</label>
-          <select class="fselect" id="pm-country"><option value="">選択</option><option value="ラオス">ラオス</option><option value="カンボジア">カンボジア</option><option value="ベトナム">ベトナム</option></select>
+          <select class="fselect" id="pm-country"><option value="">選択</option><option value="ラオス">ラオス</option><option value="カンボジア">カンボジア</option><option value="ベトナム">ベトナム</option><option value="日本">日本</option><option value="緊急救援">緊急救援</option></select>
         </div>
         <div class="fg"><label class="flbl">年度 *</label><select class="fselect" id="pm-year"></select></div>
       </div>
@@ -709,6 +726,15 @@ td.go-cell{box-shadow:inset 0 0 0 2px #C07A00 !important;}
       <div class="frow">
         <div class="fg"><label class="flbl">入金予定時期</label><input class="finput" id="dm-payment" type="month"></div>
         <div class="fg"><label class="flbl">入金確認日</label><input class="finput" id="dm-pay-confirm" type="date"></div>
+      </div>
+      <hr class="fdivider"><div class="fsec-lbl">次の期限（1つだけ。済んだら次の期限に書き換える）</div>
+      <div class="frow">
+        <div class="fg"><label class="flbl">次の期限日</label><input class="finput" id="dm-next-due" type="date"></div>
+        <div class="fg"><label class="flbl">種別</label><select class="fselect" id="dm-due-type"><option value="">（なし）</option><option value="申請締切">申請締切</option><option value="中間報告">中間報告</option><option value="完了報告">完了報告</option><option value="会計報告">会計報告</option><option value="結果確認">結果確認</option><option value="入金確認">入金確認</option></select></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="flbl">担当</label><input class="finput" id="dm-owner" placeholder="例：ミン"></div>
+        <div class="fg"><label class="flbl">進捗メモ</label><input class="finput" id="dm-progress" placeholder="例：下書き済み、予算書を確認中"></div>
       </div>
       <hr class="fdivider">
       <div class="fg"><label class="flbl">備考</label><textarea class="ftextarea" id="dm-notes" placeholder="自由記入欄"></textarea></div>
@@ -791,7 +817,7 @@ let remittances = [
 // ═══════════════════════════════════════════
 // CONSTANTS & HELPERS
 // ═══════════════════════════════════════════
-const COUNTRIES = ['ラオス','カンボジア','ベトナム'];
+const COUNTRIES = ['ラオス','カンボジア','ベトナム','日本','緊急救援'];
 const QUARTERS  = ['Q1','Q2','Q3','Q4'];
 const Q_LABELS  = {Q1:'Q1（4〜6月）', Q2:'Q2（7〜9月）', Q3:'Q3（10〜12月）', Q4:'Q4（1〜3月）'};
 
@@ -831,7 +857,7 @@ const getProjById = id => projects.find(p => p.id === id);
 const activeProjs = () => projects.filter(p => p.year === activeYear);
 const activeRemits = () => { const ids = activeProjs().map(p=>p.id); return remittances.filter(r=>ids.includes(r.projId)); };
 const activeDonors = () => { const ids = activeProjs().map(p=>p.id); return donors.filter(d=>ids.includes(d.projId)); };
-const cDotColor = c => c==='ラオス'?'var(--laos)':c==='カンボジア'?'var(--cambodia)':c==='ベトナム'?'var(--vietnam)':'var(--text-muted)';
+const cDotColor = c => c==='ラオス'?'var(--laos)':c==='カンボジア'?'var(--cambodia)':c==='ベトナム'?'var(--vietnam)':c==='日本'?'#7A4FB0':c==='緊急救援'?'#C07A00':'var(--text-muted)';
 const cBadge    = c => {
   const m = {ラオス:'b-laos', カンボジア:'b-cambodia', ベトナム:'b-vietnam'};
   return `<span class="badge ${m[c]||'b-gray'}">${c}</span>`;
@@ -899,7 +925,50 @@ function namesOf(list, key, max) {
   return list.length > max ? n + ' ほか' : n;
 }
 
+// ── 次の期限（donors.nextDue）── scripts/send_mail.py の deadlines() と同じ判定
+var DUE_WINDOW = 28, DUE_SOON = 7;
+function ymdToDate(s) { var m = String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? new Date(+m[1], +m[2]-1, +m[3]) : null; }
+function daysFromToday(s, today) {
+  var d = ymdToDate(s); if (!d) return null;
+  today = today || new Date(); var t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.round((d - t) / 86400000);
+}
+function mdOf(d) { return (d.getMonth()+1) + '/' + d.getDate(); }
+function dueCellHtml(s) {
+  var n = daysFromToday(s), d = ymdToDate(s);
+  if (n === null) return escH(s);
+  var c = n < 0 ? 'var(--text-dim)' : n <= DUE_SOON ? 'var(--danger)' : 'var(--text)';
+  return '<span style="color:' + c + ';font-family:DM Mono,monospace;' + (n >= 0 && n <= DUE_SOON ? 'font-weight:700' : '') + '">' + escH(s) + '</span>';
+}
+// 今後4週間（＋期限超過）の期限。年度を問わず、期限が入っているドナーすべてが対象
+function buildDeadlines(today) {
+  today = today || new Date();
+  return donors.filter(function(d){ return ymdToDate(d.nextDue); })
+    .map(function(d){ return { d: d, n: daysFromToday(d.nextDue, today), p: getProjById(d.projId) }; })
+    .filter(function(x){ return x.n <= DUE_WINDOW; })
+    .sort(function(a, b){ return a.n - b.n; });
+}
+function renderDeadlines() {
+  var list = buildDeadlines();
+  var el = document.getElementById('d-due'); if (!el) return;
+  var over = list.filter(function(x){ return x.n < 0; }).length, soon = list.filter(function(x){ return x.n >= 0 && x.n <= DUE_SOON; }).length;
+  document.getElementById('d-due-cnt').textContent = list.length ? (list.length + '件' + (soon ? '（7日以内 ' + soon + '件）' : '')) : 'なし';
+  document.getElementById('d-due-cnt').className = 'badge ' + (soon ? 'b-red' : list.length ? 'b-blue' : 'b-gray');
+  el.innerHTML = list.length ? list.map(function(x){
+    var d = x.d, dd = ymdToDate(d.nextDue), cls = x.n < 0 ? 'due-over' : x.n <= DUE_SOON ? 'due-soon' : '';
+    var left = x.n < 0 ? (-x.n) + '日過ぎています' : x.n === 0 ? '今日' : 'あと' + x.n + '日';
+    var inner = '';
+    if (d.dueType === '申請締切') { var a = new Date(dd.getTime() - 14 * 86400000); inner = '　事務局内の締切 ' + mdOf(a) + (daysFromToday(a.getFullYear() + '-' + String(a.getMonth()+1).padStart(2,'0') + '-' + String(a.getDate()).padStart(2,'0')) < 0 ? '（過ぎています）' : ''); }
+    return '<div class="due-row ' + cls + '" onclick="goDonor(\'' + d.id + '\',\'nextDue\')">'
+      + '<div class="due-date"><b>' + mdOf(dd) + '</b><span>' + left + '</span></div>'
+      + '<div class="due-main"><div class="due-title">' + escH(d.name) + (d.dueType ? ' <span class="badge b-gray">' + escH(d.dueType) + '</span>' : '') + '</div>'
+      + '<div class="due-meta">' + escH(x.p ? x.p.name : '') + escH(inner) + (d.owner ? '　担当：' + escH(d.owner) : '') + (d.progress ? '　｜ ' + escH(d.progress) : '') + '</div></div>'
+      + '<div class="todo-go">開く ›</div></div>';
+  }).join('') : '<div class="dh-empty">今後4週間の期限はありません。ドナーの「次の期限」に日付を入れると、ここに並びます。</div>';
+}
+
 function renderDashboard() {
+  renderDeadlines();
   var S = buildSummary();
   var now = new Date();
   var h = now.getHours();
@@ -1089,12 +1158,16 @@ function renderDonors(f) {
       ${E(d,'adopted', d.adopted?fmtYen(d.adopted):dim(''), 'font-size:11px;font-family:DM Mono,monospace')}
       <td>${ar!==null?`<span class="computed">${ar}%</span>`:'<span style="color:var(--text-dim)">—</span>'}</td>
       ${E(d,'result', `<span class="badge ${rb}">${escH(d.result)}</span>`)}
+      ${E(d,'nextDue', d.nextDue ? dueCellHtml(d.nextDue) : dim(''), 'font-size:11px')}
+      ${E(d,'dueType', dim(d.dueType), 'font-size:10px;color:var(--text-muted)')}
       ${E(d,'applyDate', dim(d.applyDate), 'font-size:10px;color:var(--text-muted)')}
       ${E(d,'resultDate', dim(d.resultDate), 'font-size:10px;color:var(--text-muted)')}
       <td class="ed" data-f="payConfirmDate" style="font-size:10px;color:var(--text-muted)" onclick="edCell(this,'${d.id}','payConfirmDate')">${dim(d.payConfirmDate)}${payBtn}</td>
       ${E(d,'payment', dim(d.payment), 'font-size:10px;color:var(--text-muted)')}
       <td class="ed" onclick="edCell(this,'${d.id}','url')">${d.url?`<a href="${escH(d.url)}" target="_blank" class="url-link" onclick="event.stopPropagation()">🔗開く</a>`:dim('')}</td>
       ${E(d,'notes', dim(d.notes), 'font-size:10px;color:var(--text-muted);max-width:160px;overflow:hidden;text-overflow:ellipsis')}
+      ${E(d,'owner', dim(d.owner), 'font-size:11px')}
+      ${E(d,'progress', dim(d.progress), 'font-size:10px;color:var(--text-muted);max-width:180px;overflow:hidden;text-overflow:ellipsis')}
       <td><div class="action-btns">
         <button class="btn-edit" title="まとめて編集" onclick="openDonorEdit('${d.id}')">✏️</button>
         <button class="btn-del"  title="削除" onclick="deleteDonor('${d.id}')">🗑</button>
@@ -1109,7 +1182,9 @@ var ED_FIELDS = {
   recruitPeriod:{t:'text'}, decisionTiming:{t:'text', ph:'例：2026年9月'},
   applied:{t:'num'}, adopted:{t:'num'}, result:{t:'sel', o:['申請中','採択','不採択']},
   applyDate:{t:'date'}, resultDate:{t:'date'}, payConfirmDate:{t:'date'}, payment:{t:'month'},
-  url:{t:'text', ph:'https://...'}, notes:{t:'text'}
+  url:{t:'text', ph:'https://...'}, notes:{t:'text'},
+  nextDue:{t:'date'}, dueType:{t:'sel', o:['','申請締切','中間報告','完了報告','会計報告','結果確認','入金確認']},
+  owner:{t:'text', ph:'例：ミン'}, progress:{t:'text', ph:'例：下書き済み'}
 };
 var ED_ACTIVE = null;
 function edCell(td, id, field) {
@@ -1123,7 +1198,7 @@ function edCell(td, id, field) {
     inp = document.createElement('select');
     var opts = F.t === 'proj'
       ? activeProjs().map(function(p){ return [p.id, p.name]; })
-      : F.o.map(function(v){ return [v, v]; });
+      : F.o.map(function(v){ return [v, v || '（なし）']; });
     opts.forEach(function(o){ var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; inp.appendChild(op); });
     inp.value = cur;
   } else {
@@ -1162,6 +1237,9 @@ function edCell(td, id, field) {
 }
 // ダッシュボードから、助成金・ドナー管理の該当行へ移動して目立たせる
 function goDonor(id, field) {
+  var dn = donors.find(function(x){ return x.id === id; });
+  var pj = dn ? getProjById(dn.projId) : null;
+  if (pj && pj.year !== activeYear) { switchYear(pj.year); showToast(pj.year + '年度に切り替えました', 'ok'); }
   showSection('donors');
   var tabs = document.querySelectorAll('#section-donors .view-tab');
   if (tabs.length) filterDonor('all', tabs[0]);
@@ -1423,7 +1501,7 @@ function deleteProject(id) {
 function openDonorAdd() {
   document.getElementById('dm-id').value = '';
   ['dm-name','dm-recruit','dm-decision','dm-url','dm-applied','dm-adopted',
-   'dm-apply-date','dm-result-date','dm-payment','dm-pay-confirm','dm-notes'].forEach(i=>{ const el=document.getElementById(i); if(el) el.value=''; });
+   'dm-apply-date','dm-result-date','dm-payment','dm-pay-confirm','dm-notes','dm-next-due','dm-due-type','dm-owner','dm-progress'].forEach(i=>{ const el=document.getElementById(i); if(el) el.value=''; });
   document.getElementById('dm-priority').value = 'A';
   document.getElementById('dm-result').value   = '申請中';
   populateProjSel('dm-proj');
@@ -1448,6 +1526,10 @@ function openDonorEdit(id) {
   document.getElementById('dm-payment').value      = d.payment||'';
   document.getElementById('dm-pay-confirm').value  = d.payConfirmDate||'';
   document.getElementById('dm-notes').value        = d.notes||'';
+  document.getElementById('dm-next-due').value     = d.nextDue||'';
+  document.getElementById('dm-due-type').value     = d.dueType||'';
+  document.getElementById('dm-owner').value        = d.owner||'';
+  document.getElementById('dm-progress').value     = d.progress||'';
   document.getElementById('donor-modal-title').textContent = '✏️ ドナー編集';
   document.getElementById('donor-modal').classList.add('open');
 }
@@ -1470,6 +1552,10 @@ function saveDonor() {
     payment:        document.getElementById('dm-payment').value,
     payConfirmDate: document.getElementById('dm-pay-confirm').value,
     notes:          document.getElementById('dm-notes').value,
+    nextDue:        document.getElementById('dm-next-due').value,
+    dueType:        document.getElementById('dm-due-type').value,
+    owner:          document.getElementById('dm-owner').value.trim(),
+    progress:       document.getElementById('dm-progress').value.trim(),
   };
   if (id) { Object.assign(donors.find(x=>x.id===id), data); }
   else    { donors.push({id:'d'+Date.now(), ...data}); }
@@ -1996,24 +2082,37 @@ function buildFundSection(date) {
 }
 // scripts/send_mail.py の compose() と同じ組み立て（宛先全員に1通）
 var RM_CLOSING = '進み具合や困っていることがあれば、次のスタッフ定例会議、もしくは個別に関へ声がけをお願いします。';
+// 週次メールの「助成金・報告書」の欄（scripts/send_mail.py の grant_fields() と同じ）
+var DUE_FIELDS = [['overseas','海外事業'],['emergency','緊急救援'],['foreign_roots','外国ルーツの子ども支援']];
+function dueFieldOf(country) { return country === '日本' ? 'foreign_roots' : country === '緊急救援' ? 'emergency' : 'overseas'; }
+function projShort(p) { if (!p) return ''; var m = String(p.name).match(/【[^】]+】/); return m ? m[0] : String(p.name).slice(0, 16); }
+function grantFields(date) {
+  var out = { overseas: [], emergency: [], foreign_roots: [] };
+  buildDeadlines(date).forEach(function(x){
+    var d = x.d, dd = ymdToDate(d.nextDue);
+    var left = x.n < 0 ? (-x.n) + '日過ぎています' : x.n === 0 ? '今日' : '残り' + x.n + '日';
+    var line = '・' + d.name + (x.p && String(d.name).indexOf('【') < 0 ? projShort(x.p) : '') + '／' + (d.dueType || '期限') + '／' + mdOf(dd) + '（' + left + '）';
+    if (d.dueType === '申請締切') line += '／事務局内の締切 ' + mdOf(new Date(dd.getTime() - 14 * 86400000));
+    if (RM.cfg && RM.cfg.mailProgress && d.progress) line += '／' + d.progress;
+    out[dueFieldOf(x.p ? x.p.country : '')].push(line);
+  });
+  return out;
+}
 function rmMailFor(r, date) {
-  var f = buildFundSection(date);
+  var f = buildFundSection(date), g = grantFields(date);
   var md = (date.getMonth() + 1) + '/' + date.getDate();
   var subject = '【今週の確認】助成金・報告書／資金調達（' + md + '）　※資金調達は上旬・中旬のみ';
-  var body = ['みなさん', '', '関です。今週の確認をお送りします。', '',
-    '■ 助成金・報告書（締切・準備が近いもの）',
-    '［海外事業］', '・（例）〇〇財団／新規申請／締切 M/D（残りN日）／事務局内の締切 M/D／いま必要なこと',
-    '［緊急救援］', '・今週、締切が近い項目はありません',
-    '［外国ルーツの子ども支援］', '・（例）〇〇基金／公募開始前の準備／準備開始 M/D／いま必要なこと', '',
-    f.text, '', RM_CLOSING, '関', '', '（このメールは自動でお送りしています。返信は関に届きます。）'].join('\n');
-  return { subject: subject, body: body };
+  var L = ['みなさん', '', '関です。今週の確認をお送りします。', '', '■ 助成金・報告書（締切・準備が近いもの）'];
+  DUE_FIELDS.forEach(function(fl){ L.push('［' + fl[1] + '］'); L = L.concat(g[fl[0]].length ? g[fl[0]] : ['・今週、締切が近い項目はありません']); });
+  L = L.concat(['', f.text, '', RM_CLOSING, '関', '', '（このメールは自動でお送りしています。返信は関に届きます。）']);
+  return { subject: subject, body: L.join('\n') };
 }
 function rmPreview() {
   var nx = rmNextDates(rmFrom(), 1);
   var m = rmMailFor(null, nx.length ? nx[0] : RM_START);
   var to = RM.cfg.recipients.filter(function(r){ return r.name; }).map(function(r){ return r.name; }).join('、') || '（未登録）';
   var a = m.body.indexOf('■ 助成金・報告書'), b = m.body.indexOf('■ 資金調達');
-  var html = escH(m.body.slice(0, a)) + '<span style="color:var(--text-dim)">' + escH(m.body.slice(a, b)) + '</span>' + escH(m.body.slice(b));
+  var html = escH(m.body);
   document.getElementById('rmd-preview').innerHTML = '<div class="mail-subj">宛先：' + escH(to) + '<br>件名：' + escH(m.subject) + '</div>' + html;
 }
 function rmCopy() {
