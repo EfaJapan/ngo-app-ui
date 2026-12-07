@@ -1862,7 +1862,8 @@ function ghLoad() {
     donors      = data.donors;
     remittances = data.remittances;
     if (fiscalYears.length) {
-      activeYear = Math.max.apply(null, fiscalYears.map(function(f){ return f.year; }));
+      var fyNow = currentFY(), ys = fiscalYears.map(function(f){ return f.year; });
+      activeYear = ys.indexOf(fyNow) >= 0 ? fyNow : Math.max.apply(null, ys);
     }
     renderYearSW(); updateYearSelects(); renderAll();
     markSaved();
@@ -1877,7 +1878,7 @@ function ghLoad() {
 }
 
 // ── 保存 ──
-function ghSave() {
+function ghSave(retried) {
   if (!ghPat()) { ghOpenConfig(); return; }
   var btn = document.getElementById('gh-save-btn');
   if (btn) btn.disabled = true;
@@ -1887,7 +1888,7 @@ function ghSave() {
   var sendSnap = dataSnap();
   var json  = JSON.stringify(buildPayload(), null, 2);
   var bytes = new TextEncoder().encode(json);
-  var bin   = String.fromCharCode.apply(null, bytes);
+  var bin = ''; for (var k = 0; k < bytes.length; k += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(k, k + 8192));
   var b64   = btoa(bin);
 
   var body = { message:'💾 データ更新 ' + new Date().toLocaleString('ja-JP'), content: b64, branch: GH.branch };
@@ -1905,11 +1906,14 @@ function ghSave() {
         ghSetStat('✅ ' + ts + ' 保存済', 'var(--accent2)');
         showToast('☁️ GitHubに保存しました', 'ok');
       });
+    } else if ((res.status === 409 || res.status === 422) && retried !== true) {
+      // ほかの場所（別の端末・Claude の修正など）で GitHub 側が更新されていた
+      return ghMergeAndSave();
     } else {
       return res.json().then(function(j) {
         var msg = (j.message||'').slice(0,60);
         ghSetStat('❌ 保存失敗', 'var(--danger)');
-        showToast('❌ 保存失敗(' + res.status + '): ' + msg, 'err');
+        showToast('❌ 保存失敗(' + res.status + '): ' + msg + '　→「💾 ローカル保存」で控えを取ってから再読み込みしてください', 'err');
       });
     }
   })
@@ -1919,6 +1923,48 @@ function ghSave() {
     ghSetStat('❌ エラー', 'var(--danger)');
     showToast('❌ ' + e.message, 'err');
   });
+}
+
+// ── 保存の衝突を解消する（記録ごとに3方向で合わせる） ──
+// 基準＝この画面で読み込んだ（または最後に保存した）時点。
+// この画面で変えていない記録は GitHub 側を採り、この画面で変えた記録はこの画面を採る。
+function mergeById(base, local, remote) {
+  var B = {}, L = {}, R = {}, out = [], seen = {}, conflicts = 0;
+  base.forEach(function(x){ B[x.id] = JSON.stringify(x); });
+  local.forEach(function(x){ L[x.id] = x; });
+  remote.forEach(function(x){ R[x.id] = x; });
+  function pick(id) {
+    var b = B[id], l = L[id], r = R[id];
+    var lc = (l ? JSON.stringify(l) : undefined) !== b;   // この画面で変更・追加・削除
+    var rc = (r ? JSON.stringify(r) : undefined) !== b;   // GitHub 側で変更・追加・削除
+    if (lc && rc && JSON.stringify(l) !== JSON.stringify(r)) conflicts++;
+    return lc ? l : r;
+  }
+  remote.forEach(function(x){ seen[x.id] = 1; var v = pick(x.id); if (v) out.push(v); });
+  local.forEach(function(x){ if (!seen[x.id]) { seen[x.id] = 1; var v = pick(x.id); if (v) out.push(v); } });
+  return { list: out, conflicts: conflicts };
+}
+function ghMergeAndSave() {
+  ghSetStat('⏳ GitHub側の更新と合わせています...', 'var(--warn)');
+  return fetch(ghApiUrl() + '?ref=' + GH.branch + '&t=' + Date.now(), { headers: ghHeaders(), cache: 'no-store' })
+  .then(function(res){ if (!res.ok) throw new Error('最新データを読めませんでした(' + res.status + ')'); return res.json(); })
+  .then(function(file){
+    var bin = atob(file.content.replace(/\n/g, '')), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var remote = JSON.parse(new TextDecoder('utf-8').decode(bytes));
+    var base = SAVED_SNAP ? JSON.parse(SAVED_SNAP) : [[], [], [], []];
+    var f = mergeById(base[0], fiscalYears, remote.fiscalYears || []);
+    var p = mergeById(base[1], projects, (remote.projects || []).map(function(x){ return Object.assign({remitBudget:0}, x); }));
+    var d = mergeById(base[2], donors, remote.donors || []);
+    var r = mergeById(base[3], remittances, remote.remittances || []);
+    fiscalYears = f.list; projects = p.list; donors = d.list; remittances = r.list;
+    GH.sha = file.sha;
+    renderYearSW(); updateYearSelects(); renderAll();
+    var c = f.conflicts + p.conflicts + d.conflicts + r.conflicts;
+    showToast('🔄 GitHub側の更新を取り込みました' + (c ? '（同じ記録を両方で直していた ' + c + '件は、この画面の内容を優先）' : '') + '。保存します', 'ok');
+    ghSave(true);
+  })
+  .catch(function(e){ ghSetStat('❌ 保存失敗', 'var(--danger)'); showToast('❌ ' + e.message + '　→「💾 ローカル保存」で控えを取ってから再読み込みしてください', 'err'); });
 }
 
 // ── 保存データ（GitHub保存・ローカル保存で共通） ──
