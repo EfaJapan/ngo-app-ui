@@ -505,7 +505,7 @@ td.go-cell{box-shadow:inset 0 0 0 2px #C07A00 !important;}
       <div class="fhint" style="margin-bottom:14px;line-height:1.8">
         毎週月曜の<b>「今週の確認」メール</b>は、GitHub から自動で送られます（さくらのメールサーバー経由。返信は関に届きます）。<br>
         毎週月曜に、下の3人を宛先にした<b>1通</b>が届きます（助成金・報告書を「海外事業／緊急救援／外国ルーツの子ども支援」の3分野に分けて記載）。<b>上旬・中旬の回だけ</b>、同じメールに資金調達の欄（ダッシュボードURL付き）が加わります。<br>
-        開始：<b>2026年12月14日（月）</b>から（それまでは送られません）。毎週月曜 8:30ごろ、GitHub から自動で送られます。
+        開始：<b>2026年12月7日（月）</b>から。毎週月曜 8:30ごろ、GitHub から自動で送られます。
       </div>
       <div class="rm-wrap">
         <div style="display:flex;flex-direction:column;gap:16px">
@@ -1993,7 +1993,7 @@ function downloadLocal() {
 // REMINDER  （reminder_config.json を同じリポジトリに保存）
 // ═══════════════════════════════════════════
 var RM = { file:'reminder_config.json', sha:null, loaded:false, cfg:null };
-var RM_START = new Date(2026, 11, 14);   // 配信開始日（週次の確認メールと同じ）
+var RM_START = new Date(2026, 11, 7);   // 配信開始日（週次の確認メールと同じ）
 var RM_DEFAULT = {
   enabled: true,
   slots: { early: true, mid: true },
@@ -2182,7 +2182,7 @@ function rmSave() {
   if (!rmValidate()) return;
   var cfg = rmClone(RM.cfg);
   cfg.recipients = cfg.recipients.filter(function(r){ return r.name; });
-  cfg.startDate = '2026-12-14';
+  cfg.startDate = '2026-12-07';
   cfg.updatedAt = new Date().toISOString();
   var bytes = new TextEncoder().encode(JSON.stringify(cfg, null, 2));
   var bin = ''; for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
